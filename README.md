@@ -10,6 +10,57 @@ The app is a static Svelte 5 + Vite site. It runs entirely in the browser, works
 
 > Desktop only: the editor needs a mouse, keyboard and a large screen, and shows a notice on phones.
 
+**Use it at <https://visualizer.blackwaterrobotics.org>.** Nothing to install: open it in a desktop
+browser. It updates automatically whenever `main` changes.
+
+## How this fork differs from Pedro-Pathing/Visualizer
+
+This repository is a fork of [Pedro-Pathing/Visualizer](https://github.com/Pedro-Pathing/Visualizer).
+It branched from upstream `main` at commit `4115cae` (27 November 2026, "Merge pull request #55"), so
+everything up to that point is shared. This fork adds:
+
+**Features**
+
+- **Saved locations**: name a path's end point and end other paths at exactly the same spot. See
+  [Features](#features).
+- **Disabling paths and groups**: keep paths in the file without driving them, for parking work in
+  progress or holding alternative endings in one file. See [Features](#features).
+- **Explanatory tooltips** on the disable/enable, delete path, end point lock and save location
+  buttons.
+
+**Project file format**
+
+- Files are written as format **2.1.0** (upstream writes 2.0.0), adding `savedLocations` and the
+  `disabled` flag.
+- Files from the upstream app open here unchanged.
+- Files saved here open in the upstream app with a warning. Saving them there drops the saved
+  locations and the `disabled` flags, so disabled paths are driven again.
+
+**Fixes and tooling**
+
+- Regenerated the golden test files that went stale when the drivetrain offset settings were added
+  upstream, so `pnpm test` passes.
+- The Playwright tests find the Undo and Redo buttons by the start of their tooltip, so tooltips that
+  mention undoing don't confuse them.
+- Deployed with Cloudflare Workers Builds instead of upstream's Vercel workflow, and CI also runs on
+  pushes to `main` (see [CI and deployment](#ci-and-deployment)).
+- This README was rewritten.
+
+### Keeping up with upstream
+
+The `upstream` remote points at Pedro-Pathing/Visualizer. To bring in its later changes:
+
+```sh
+git remote add upstream https://github.com/Pedro-Pathing/Visualizer.git   # once
+git fetch upstream
+git switch -c sync-upstream origin/main
+git merge upstream/main
+```
+
+Resolve any conflicts (the project format version in `src/io/project.ts` and the path model in
+`src/types.ts` are the likeliest), run `pnpm check`, `pnpm test` and `pnpm test:e2e`, then open a pull
+request into `main`.
+
 ## Features
 
 - **Path editing** – add paths and Bézier control points, drag them on the field, use the pen tool to
@@ -18,8 +69,8 @@ The app is a static Svelte 5 + Vite site. It runs entirely in the browser, works
   then end any other path there from the dropdown under its points (listed alphabetically). The
   pencil beside each location renames or deletes it; deleting one never moves the paths that end
   there. They are saved with the project.
-- **Disabling paths** – switch a path or group off from its row in the Layers panel or the
-  inspector's "Drive this path" toggle. Disabled paths stay in the file and can still be edited,
+- **Disabling paths** – switch a path or group off with the power button on its row in the Layers
+  panel, beside Delete in the path inspector, or "Drive this group" in the group inspector. Disabled paths stay in the file and can still be edited,
   but playback, collision checks and code export skip them, and the next enabled path starts
   where the last enabled one ended. Use it to park paths you may want later, or to keep two
   alternative endings in one file and switch between them.
@@ -130,11 +181,13 @@ test/, e2e/             Vitest and Playwright suites
 ### CI and deployment
 
 GitHub Actions (`.github/workflows/ci.yml`) runs check, lint, unit tests, build and e2e tests on every
-pull request and push. Cloudflare Workers Builds deploys `main` as static assets, using the settings in
-`wrangler.jsonc`; other branches get preview links.
+pull request and push. Cloudflare Workers Builds deploys `main` as static assets to
+<https://visualizer.blackwaterrobotics.org>, using the settings in `wrangler.jsonc`. Other branches
+can get preview links.
 
 ## Credits and license
 
-This repository includes significant portions of an earlier fork by Matthew Allen (see [NOTICE](NOTICE)).
+Forked from [Pedro-Pathing/Visualizer](https://github.com/Pedro-Pathing/Visualizer). That project
+includes significant portions of an earlier fork by Matthew Allen (see [NOTICE](NOTICE)).
 
 Licensed under the [Apache License 2.0](LICENSE).
