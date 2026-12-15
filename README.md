@@ -130,8 +130,8 @@ test/, e2e/             Vitest and Playwright suites
 ### CI and deployment
 
 GitHub Actions (`.github/workflows/ci.yml`) runs check, lint, unit tests, build and e2e tests on every
-pull request and non-`main` push. Merges to `main` rerun CI and deploy to Vercel
-(`vercel-merge.yml`).
+pull request and push. Cloudflare Workers Builds deploys `main` as static assets, using the settings in
+`wrangler.jsonc`; other branches get preview links.
 
 ## Credits and license
 
