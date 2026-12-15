@@ -3,10 +3,16 @@ import { expect, test, type Page } from "@playwright/test";
 /** The default project: one path ending at (56, 36), drawn as `point-1-0`. */
 const ENDPOINT = "#point-1-0";
 
+const understand = (page: Page) =>
+  page.getByRole("button", { name: "I Understand" });
+
+/** Loads the app and acknowledges the custom build notice a fresh browser shows. */
 async function openApp(page: Page) {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
+  await understand(page).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.locator(ENDPOINT)).toBeVisible();
   return errors;
 }
@@ -41,6 +47,20 @@ const undo = (page: Page) => page.getByTitle(/^Undo/).click();
 const redo = (page: Page) => page.getByTitle(/^Redo/).click();
 const pathCount = (page: Page) =>
   page.locator('[id^="point-"][id$="-0"]:not([id$="-0-0"])').count();
+
+test("the custom build notice needs acknowledging once", async ({ page }) => {
+  await page.goto("/");
+  const notice = page.getByRole("dialog");
+  await expect(notice).toContainText("custom build");
+  await page.keyboard.press("Escape");
+  await expect(notice).toBeVisible();
+
+  await understand(page).click();
+  await expect(notice).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator(ENDPOINT)).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
 
 test("loads without errors", async ({ page }) => {
   const errors = await openApp(page);
