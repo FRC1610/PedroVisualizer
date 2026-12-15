@@ -28,6 +28,12 @@ everything up to that point is shared. This fork adds:
 - **Explanatory tooltips** on the disable/enable, delete path, end point lock and save location
   buttons.
 
+**Version numbers**
+
+- The app is versioned `27248.<year>.<release>`, currently **27248.2026.1** (the `version` in
+  `package.json`), and shown in Settings. Upstream shows its file format version, 2.0.0, there.
+- The project file format has its own version, **2.1.0**, so files stay comparable with upstream's.
+
 **Project file format**
 
 - Files are written as format **2.1.0** (upstream writes 2.0.0), adding `savedLocations` and the

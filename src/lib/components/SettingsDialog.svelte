@@ -10,6 +10,7 @@
   import { confirmDialog } from "../dialog";
   import { showToast } from "../toast";
   import { PROJECT_VERSION, robotConfigOf } from "../../io";
+  import { APP_VERSION } from "../../version";
   import { setShapes, updateRobot } from "../../model/commands";
   import { useProject } from "../../state/project.svelte";
   import type { Theme, ThemeChoice } from "../../state/theme.svelte";
@@ -386,7 +387,16 @@
   >
     <span>
       Pedro Pathing Visualizer
-      <span class="font-mono">v{PROJECT_VERSION}</span> ·
+      <span class="font-mono" title="This build's version (27248 custom build)"
+        >v{APP_VERSION}</span
+      >
+      ·
+      <span
+        class="font-mono"
+        title="The project file format this build reads and writes. The main repo writes 2.0.0."
+        >file format {PROJECT_VERSION}</span
+      >
+      ·
       <a
         class="underline-offset-2 hover:text-heading hover:underline"
         href="https://github.com/Pedro-Pathing/Visualizer"
