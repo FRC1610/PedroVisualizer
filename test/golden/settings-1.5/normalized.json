@@ -38,6 +38,7 @@
     }
   ],
   "fieldPoints": [],
+  "savedLocations": [],
   "robot": {
     "forwardVelocity": 60,
     "strafeVelocity": 55,
@@ -45,6 +46,8 @@
     "kFriction": 0.2,
     "rLength": 18,
     "rWidth": 14,
+    "drivetrainOffsetX": 0,
+    "drivetrainOffsetY": 0,
     "safetyMargin": 2,
     "maxAcceleration": 35,
     "maxDeceleration": 25

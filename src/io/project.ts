@@ -7,6 +7,7 @@ import type {
   FieldPoint,
   Path,
   RobotConfig,
+  SavedLocation,
   SequenceItem,
   Shape,
   StartPose,
@@ -15,6 +16,7 @@ import {
   deriveSequence,
   normalizeFieldPoints,
   normalizePaths,
+  normalizeSavedLocations,
   normalizeShapes,
   normalizeStartPose,
   type StoredPath,
@@ -23,6 +25,13 @@ import {
 import { compareVersions, isRecord, migrateProject } from "./migrations";
 import { normalizeRobotConfig } from "./robot";
 
+/**
+ * The format files are written in, kept equal to upstream Pedro-Pathing's so
+ * files move freely between the two. This build also writes `savedLocations`
+ * and the `disabled` flag on paths; upstream opens such files without a warning
+ * but ignores both, so saving there drops the locations and drives disabled
+ * paths again.
+ */
 export const PROJECT_VERSION = "2.0.0";
 
 export interface ProjectDoc {
@@ -31,6 +40,8 @@ export interface ProjectDoc {
   shapes: Shape[];
   sequence: SequenceItem[];
   fieldPoints: FieldPoint[];
+  /** Named locations a path's end point can be set to. */
+  savedLocations: SavedLocation[];
   robot: RobotConfig;
   /** Other saved files shown alongside this one. */
   activePaths: string[];
@@ -86,6 +97,7 @@ export function projectFromJson(
     shapes: normalizeShapes(project.shapes),
     sequence: deriveSequence(project, lines),
     fieldPoints: normalizeFieldPoints(project),
+    savedLocations: normalizeSavedLocations(project.savedLocations),
     robot: normalizeRobotConfig(project.robot, robotFallback),
     activePaths: Array.isArray(project.activePaths)
       ? project.activePaths.filter((path) => typeof path === "string")
@@ -116,6 +128,7 @@ export function createDefaultProject(
     shapes: getDefaultShapes(fieldMap),
     sequence: deriveSequence({}, lines),
     fieldPoints: [],
+    savedLocations: [],
     robot,
     activePaths: [],
   };

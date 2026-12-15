@@ -2,6 +2,7 @@ import type {
   BasePoint,
   ControlPoint,
   FieldPoint,
+  SavedLocation,
   Heading,
   HeadingType,
   AtomicPath,
@@ -17,7 +18,7 @@ import { getRandomColor } from "./color";
 import { headingAngleAt } from "./headingInterpolation";
 import { atomicSegments } from "./pathTraversal";
 
-import { makePathId, makeShapeId } from "./ids";
+import { makeLocationId, makePathId, makeShapeId } from "./ids";
 
 export { makePathId };
 
@@ -45,6 +46,7 @@ type StoredCommon = {
   color?: string;
   name?: string;
   locked?: boolean;
+  disabled?: boolean;
   waitBefore?: WaitSegment;
   waitAfter?: WaitSegment;
   waitBeforeMs?: number;
@@ -157,6 +159,8 @@ function normalizeCommon(path: StoredPath) {
     color: path.color || getRandomColor(),
     name: path.name || "",
     locked: path.locked,
+    // Only written when set, so files without disabled paths don't change.
+    ...(path.disabled === true ? { disabled: true } : {}),
     waitBefore: path.waitBefore,
     waitAfter: path.waitAfter,
     waitBeforeMs: Math.max(
@@ -275,6 +279,33 @@ export function normalizeFieldPoints(input: unknown): FieldPoint[] {
   return rawPoints
     .map(toFieldPoint)
     .filter((point): point is FieldPoint => Boolean(point));
+}
+
+/** Saved locations from a project file; malformed entries are dropped. */
+export function normalizeSavedLocations(input: unknown): SavedLocation[] {
+  if (!Array.isArray(input)) return [];
+  const seen = new Set<string>();
+  const locations: SavedLocation[] = [];
+  for (const value of input) {
+    if (!value || typeof value !== "object") continue;
+    const { id, name, x, y } = value as Record<string, unknown>;
+    if (typeof x !== "number" || typeof y !== "number") continue;
+    if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+    let locationId =
+      typeof id === "string" && id && !seen.has(id) ? id : makeLocationId();
+    while (seen.has(locationId)) locationId = makeLocationId();
+    seen.add(locationId);
+    locations.push({
+      id: locationId,
+      name:
+        typeof name === "string" && name.trim()
+          ? name.trim()
+          : `Location ${locations.length + 1}`,
+      x,
+      y,
+    });
+  }
+  return locations;
 }
 
 export function deriveSequence(

@@ -10,6 +10,12 @@
   import { confirmDialog } from "../dialog";
   import { showToast } from "../toast";
   import { PROJECT_VERSION, robotConfigOf } from "../../io";
+  import {
+    APP_VERSION,
+    BUILD_NAME,
+    BUILD_REPO_URL,
+    SOURCE_REPO_URL,
+  } from "../../version";
   import { setShapes, updateRobot } from "../../model/commands";
   import { useProject } from "../../state/project.svelte";
   import type { Theme, ThemeChoice } from "../../state/theme.svelte";
@@ -384,16 +390,30 @@
   <div
     class="flex items-center justify-between gap-3 border-t border-border px-5 py-3 text-xs text-body"
   >
-    <span>
-      Pedro Pathing Visualizer
-      <span class="font-mono">v{PROJECT_VERSION}</span> ·
-      <a
-        class="underline-offset-2 hover:text-heading hover:underline"
-        href="https://github.com/Pedro-Pathing/Visualizer"
-        target="_blank"
-        rel="noreferrer">GitHub</a
-      >
-    </span>
+    <div class="flex flex-col gap-0.5">
+      <span>
+        Pedro Pathing Visualizer
+        <span class="font-mono">v{PROJECT_VERSION}</span> ·
+        <a
+          class="underline-offset-2 hover:text-heading hover:underline"
+          href={SOURCE_REPO_URL}
+          title="The Pedro Pathing Visualizer repository this build is forked from"
+          target="_blank"
+          rel="noreferrer">GitHub</a
+        >
+      </span>
+      <span>
+        {BUILD_NAME}
+        <span class="font-mono">v{APP_VERSION}</span> ·
+        <a
+          class="underline-offset-2 hover:text-heading hover:underline"
+          href={BUILD_REPO_URL}
+          title="This custom build's repository"
+          target="_blank"
+          rel="noreferrer">GitHub</a
+        >
+      </span>
+    </div>
     <Button
       size="sm"
       variant="ghost"

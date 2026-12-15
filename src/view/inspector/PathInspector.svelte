@@ -1,12 +1,30 @@
 <script lang="ts">
-  import { Lock, LockOpen, Plus, Trash2, X } from "@lucide/svelte";
+  import {
+    Bookmark,
+    BookmarkPlus,
+    Lock,
+    LockOpen,
+    Plus,
+    Power,
+    PowerOff,
+    Trash2,
+    X,
+  } from "@lucide/svelte";
   import type { AtomicPath, BasePoint, Path, Settings } from "../../types";
   import { FIELD_SIZE } from "../../config";
   import { gridSize, showGrid, snapToGrid } from "../../stores";
-  import { updatePathById, updatePoint } from "../../model/commands";
+  import {
+    addSavedLocation,
+    updatePathById,
+    updatePoint,
+  } from "../../model/commands";
+  import { makeLocationId } from "../../utils/ids";
+  import { promptDialog } from "../../lib/dialog";
+  import { showToast } from "../../lib/toast";
   import {
     atomicSegments,
     flattenToAtomicSegments,
+    isPathDisabled,
   } from "../../utils/pathTraversal";
   import { optimizeBlocker } from "../../lib/optimizer/optimizer";
   import { useEditor } from "../../state/editor.svelte";
@@ -18,6 +36,13 @@
   import { fieldClass, labelClass } from "../../lib/components/ui/styles";
   import HeadingControls from "../../lib/components/HeadingControls.svelte";
   import OptimizeButton from "../../lib/components/OptimizeButton.svelte";
+  import {
+    deletePathTooltip,
+    disableTooltip,
+    lockPointTooltip,
+    saveLocationTooltip,
+  } from "../pathTooltips";
+  import SavedLocationPicker from "../../lib/components/SavedLocationPicker.svelte";
 
   interface Props {
     line: AtomicPath;
@@ -35,6 +60,10 @@
   );
   let index = $derived(editor.selectedPointIndex);
   let step = $derived($snapToGrid && $showGrid ? $gridSize : 0.1);
+  /** Skipped because a group around it is disabled, not by its own switch. */
+  let inDisabledGroup = $derived(
+    !line.disabled && isPathDisabled(project.doc.lines, line.id),
+  );
   let isOnlyPath = $derived(atomicSegments(project.doc.lines).length <= 1);
   /** A through-curve's inner points replace its control points. */
   let throughPoints = $derived(
@@ -84,6 +113,56 @@
     );
   }
 
+  let savedLocations = $derived(project.doc.savedLocations);
+  let endLocked = $derived(Boolean(line.locked || line.endPoint.locked));
+  /** The saved location the end point sits on, if any. */
+  let endMatch = $derived(findLocationAt(line.endPoint));
+
+  function findLocationAt(point: BasePoint) {
+    // Inputs show two decimals, so closer than that reads as the same place.
+    return savedLocations.find(
+      (location) =>
+        Math.abs(location.x - point.x) < 0.005 &&
+        Math.abs(location.y - point.y) < 0.005,
+    );
+  }
+
+  async function saveEndLocation() {
+    if (endMatch) {
+      showToast(`Already saved as "${endMatch.name}"`);
+      return;
+    }
+    const { x, y } = line.endPoint;
+    const names = new Set(savedLocations.map((location) => location.name));
+    const name = await promptDialog({
+      title: "Save location",
+      message: `Save (${x.toFixed(2)}, ${y.toFixed(2)}) to reuse as the end of other paths.`,
+      value: `${line.name || `Path ${number}`} end`,
+      confirmLabel: "Save",
+      validate: (value) =>
+        !value.trim()
+          ? "Enter a name."
+          : names.has(value.trim())
+            ? "A saved location already has this name."
+            : null,
+    });
+    if (!name) return;
+    project.apply(addSavedLocation({ id: makeLocationId(), name, x, y }));
+    showToast(`Saved "${name}"`, "success");
+  }
+
+  function useSavedLocation(id: string) {
+    const location = savedLocations.find((entry) => entry.id === id);
+    if (!location) return;
+    editor.selectedPointIndex = 0;
+    project.apply(
+      updatePoint(
+        { kind: "path", lineId: line.id, index: 0 },
+        { x: location.x, y: location.y },
+      ),
+    );
+  }
+
   const numberFrom = (input: HTMLInputElement) => {
     const value = parseFloat(input.value);
     return Number.isNaN(value) ? null : value;
@@ -112,7 +191,16 @@
       onclick={() => editor.optimizeLines([line.id], settings)}
     />
     <IconButton
+      label={line.disabled ? "Enable path" : "Disable path"}
+      tooltip={disableTooltip("path", Boolean(line.disabled), inDisabledGroup)}
+      active={Boolean(line.disabled)}
+      onclick={() => editor.toggleDisabled([line.id])}
+    >
+      {#if line.disabled}<PowerOff />{:else}<Power />{/if}
+    </IconButton>
+    <IconButton
       label={isOnlyPath ? "At least one path must remain" : "Delete path"}
+      tooltip={deletePathTooltip(isOnlyPath, Boolean(line.locked))}
       disabled={isOnlyPath || line.locked}
       class="hover:text-danger!"
       onclick={() => {
@@ -202,6 +290,11 @@
         <div class="flex">
           <IconButton
             label={row.point.locked ? "Unlock point" : "Lock point"}
+            tooltip={lockPointTooltip(
+              row.index === 0 ? "end" : "point",
+              Boolean(row.point.locked),
+              Boolean(line.locked),
+            )}
             size="sm"
             active={Boolean(row.point.locked)}
             disabled={line.locked}
@@ -225,11 +318,31 @@
               <X />
             </IconButton>
           {:else}
-            <span class="size-7"></span>
+            <IconButton
+              label={endMatch
+                ? `Saved as "${endMatch.name}"`
+                : "Save this location for reuse"}
+              tooltip={saveLocationTooltip(endMatch?.name ?? null)}
+              size="sm"
+              active={Boolean(endMatch)}
+              onclick={saveEndLocation}
+            >
+              {#if endMatch}<Bookmark />{:else}<BookmarkPlus />{/if}
+            </IconButton>
           {/if}
         </div>
       {/each}
     </div>
+
+    {#if savedLocations.length > 0}
+      <SavedLocationPicker
+        locations={savedLocations}
+        selectedId={endMatch?.id}
+        disabled={endLocked}
+        disabledReason="Unlock the end point to move it to a saved location."
+        onPick={useSavedLocation}
+      />
+    {/if}
   </div>
 
   <div class="flex flex-col gap-2">
