@@ -20,7 +20,8 @@ import {
 import { confirmDialog } from "../lib/dialog";
 import { askFileName } from "../lib/files/fileNames";
 import { mirrorProject } from "../model/mirror";
-import { showToast } from "../lib/toast";
+import { LONG_TOAST_MS, showToast } from "../lib/toast";
+import { upstreamLossWarning } from "../lib/customFeatures";
 import { activePaths, currentFilePath } from "../stores";
 import * as browserFileStore from "../utils/browserFileStore";
 import {
@@ -140,11 +141,18 @@ export class ProjectFiles {
       currentFilePath.set(name);
       this.#project.markSaved();
       showToast(`Saved to ${name}`, "success");
+      this.warnIfUpstreamLoses();
     } catch (error) {
       if (isPickerCancel(error)) return;
       console.error("Save As failed:", error);
       showToast("Couldn't save to that file.", "error");
     }
+  }
+
+  /** After a file leaves the app: say what the main visualizer would lose. */
+  warnIfUpstreamLoses() {
+    const warning = upstreamLossWarning(this.current());
+    if (warning) showToast(warning, "warning", LONG_TOAST_MS);
   }
 
   async rename() {

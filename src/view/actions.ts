@@ -353,6 +353,7 @@ export function createActions(deps: ActionDeps): Action[] {
           `${name}${PROJECT_EXTENSION}`,
         );
         showToast("Exported project as PP JSON", "success");
+        files.warnIfUpstreamLoses();
       },
     },
     {
