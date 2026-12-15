@@ -30,17 +30,20 @@ everything up to that point is shared. This fork adds:
 
 **Version numbers**
 
-- The app is versioned `27248.<year>.<release>`, currently **27248.2026.1** (the `version` in
-  `package.json`), and shown in Settings. Upstream shows its file format version, 2.0.0, there.
-- The project file format has its own version, **2.1.0**, so files stay comparable with upstream's.
+- This build is versioned `27248.<year>.<release>`, currently **27248.2026.1** (the `version` in
+  `package.json`). The top bar, Settings and a small panel under Layers name it as the
+  "27248 Custom Build".
+- The project file format version stays **2.0.0**, the same as upstream, and Settings shows it
+  next to the upstream repository.
 
 **Project file format**
 
-- Files are written as format **2.1.0** (upstream writes 2.0.0), adding `savedLocations` and the
-  `disabled` flag.
+- Files are written as format **2.0.0**, like upstream, with two extra fields: `savedLocations`
+  and the `disabled` flag.
 - Files from the upstream app open here unchanged.
-- Files saved here open in the upstream app with a warning. Saving them there drops the saved
-  locations and the `disabled` flags, so disabled paths are driven again.
+- Files saved here open in the upstream app without a warning, but it ignores the extra fields.
+  Saving them there drops the saved locations and the `disabled` flags, so disabled paths are
+  driven again.
 
 **Fixes and tooling**
 
@@ -63,8 +66,8 @@ git switch -c sync-upstream origin/main
 git merge upstream/main
 ```
 
-Resolve any conflicts (the project format version in `src/io/project.ts` and the path model in
-`src/types.ts` are the likeliest), run `pnpm check`, `pnpm test` and `pnpm test:e2e`, then open a pull
+Resolve any conflicts (the path model in `src/types.ts` and file loading in `src/io/` are the
+likeliest), run `pnpm check`, `pnpm test` and `pnpm test:e2e`, then open a pull
 request into `main`.
 
 ## Features
@@ -127,12 +130,12 @@ Projects are JSON saved as `.pp.json` (older builds wrote `.pp`, which still ope
 start pose, paths, sequence/groups, obstacles and field points, plus:
 
 - since format 2.0.0, the robot settings that affect how the path drives;
-- since format 2.1.0, the saved locations (`savedLocations`) and which paths are disabled
-  (`disabled` on a path or group).
+- in this build, the saved locations (`savedLocations`) and which paths are disabled (`disabled`
+  on a path or group). These are optional, so the format version is still 2.0.0.
 
 Older files are migrated on load (`src/io/migrations.ts`) and open with no saved locations. Builds
 that write an older format warn when opening a newer file, since saving it there can drop data
-they don't know about, such as saved locations.
+they don't know about.
 
 Files can live in the browser's local storage or on disk. In Chromium-based browsers the File System
 Access API lets you save back to the same file; elsewhere saving downloads a copy.

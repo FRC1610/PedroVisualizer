@@ -26,11 +26,13 @@ import { compareVersions, isRecord, migrateProject } from "./migrations";
 import { normalizeRobotConfig } from "./robot";
 
 /**
- * The format files are written in. 2.1.0 added `savedLocations` and the
- * `disabled` flag on paths; builds that write an older version warn on opening
- * a 2.1.0 file, since they would drop the locations and drive disabled paths.
+ * The format files are written in, kept equal to upstream Pedro-Pathing's so
+ * files move freely between the two. This build also writes `savedLocations`
+ * and the `disabled` flag on paths; upstream opens such files without a warning
+ * but ignores both, so saving there drops the locations and drives disabled
+ * paths again.
  */
-export const PROJECT_VERSION = "2.1.0";
+export const PROJECT_VERSION = "2.0.0";
 
 export interface ProjectDoc {
   startPoint: StartPose;

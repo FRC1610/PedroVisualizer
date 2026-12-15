@@ -41,13 +41,13 @@ describe("saved locations", () => {
     expect(parse(minimal).savedLocations).toEqual([]);
   });
 
-  it("are written in format 2.1.0, which 2.0.0 builds warn about", () => {
+  it("are written in format 2.0.0, the same as upstream", () => {
     const text = serializeProject(
       createDefaultProject(DEFAULT_ROBOT, "decode.webp"),
     );
-    expect(JSON.parse(text).version).toBe("2.1.0");
-    // A 2.0.0 build warns on any file newer than the version it writes.
-    expect(compareVersions(PROJECT_VERSION, "2.0.0")).toBeGreaterThan(0);
+    expect(JSON.parse(text).version).toBe("2.0.0");
+    // Upstream opens files of its own version without a warning.
+    expect(compareVersions(PROJECT_VERSION, "2.0.0")).toBe(0);
   });
 
   it("don't make files from before them warn", () => {
