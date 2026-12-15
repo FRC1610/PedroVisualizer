@@ -390,8 +390,17 @@
       <a
         class="underline-offset-2 hover:text-heading hover:underline"
         href="https://github.com/Pedro-Pathing/Visualizer"
+        title="The main Pedro Pathing Visualizer repository"
         target="_blank"
-        rel="noreferrer">GitHub</a
+        rel="noreferrer">Main repo</a
+      >
+      ·
+      <a
+        class="underline-offset-2 hover:text-heading hover:underline"
+        href="https://github.com/FRC1610/PedroVisualizer"
+        title="Team 27248's fork, which this build comes from"
+        target="_blank"
+        rel="noreferrer">27248 fork</a
       >
     </span>
     <Button
