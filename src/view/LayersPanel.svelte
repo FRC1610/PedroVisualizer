@@ -64,7 +64,7 @@
 <aside
   class={[
     surfaceClass,
-    "flex min-h-0 flex-col gap-1 overflow-hidden p-2",
+    "flex min-h-0 flex-1 flex-col gap-1 overflow-hidden p-2",
     hidden && "pointer-events-none invisible",
   ]}
   aria-label="Layers"

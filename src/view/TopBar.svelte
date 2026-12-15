@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { BUILD_NAME } from "../version";
   import { Download, Redo2, Settings, Undo2 } from "@lucide/svelte";
   import { currentFilePath } from "../stores";
   import { basename } from "../utils/filename";
@@ -56,6 +57,7 @@
       <img src="/logo-duck.svg" alt="" class="size-6" draggable="false" />
       <span class="text-sm font-semibold whitespace-nowrap text-heading">
         Pedro Pathing Visualizer
+        <span class="font-normal text-body">- {BUILD_NAME}</span>
       </span>
     </div>
     <Menu label="File" entries={fileEntries} />

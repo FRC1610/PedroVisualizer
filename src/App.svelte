@@ -4,6 +4,7 @@
   import MobileBlocked from "./lib/components/MobileBlocked.svelte";
   import TopBar from "./view/TopBar.svelte";
   import LayersPanel from "./view/LayersPanel.svelte";
+  import CustomBuildPanel from "./view/CustomBuildPanel.svelte";
   import FieldPanel from "./view/FieldPanel.svelte";
   import Inspector from "./view/Inspector.svelte";
   import AppDialogs from "./view/AppDialogs.svelte";
@@ -133,14 +134,23 @@
       class="desktop-grid h-full"
       style={`--left-panel-width: ${leftHidden ? "0px" : `${layout.leftWidth}px`}; --right-panel-width: ${rightHidden ? "0px" : `${layout.rightWidth}px`};`}
     >
-      <LayersPanel
-        settings={prefs.settings}
-        {overlays}
-        hidden={leftHidden}
-        onHide={() => layout.toggle("left")}
-        onToggleObstacles={() =>
-          actions.find((a) => a.id === "experimental.toggleObstacles")?.run()}
-      />
+      <!-- The left column: Layers, with the custom build note under it. -->
+      <div
+        class={[
+          "flex min-h-0 min-w-0 flex-col gap-3",
+          leftHidden && "pointer-events-none invisible",
+        ]}
+      >
+        <LayersPanel
+          settings={prefs.settings}
+          {overlays}
+          hidden={leftHidden}
+          onHide={() => layout.toggle("left")}
+          onToggleObstacles={() =>
+            actions.find((a) => a.id === "experimental.toggleObstacles")?.run()}
+        />
+        <CustomBuildPanel />
+      </div>
 
       <PanelDivider
         side="left"
