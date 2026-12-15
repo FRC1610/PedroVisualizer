@@ -121,7 +121,8 @@ test/, e2e/             Vitest and Playwright suites
 
 GitHub Actions (`.github/workflows/ci.yml`) runs checks and tests on every push and pull request.
 Cloudflare Workers Builds deploys `main` to <https://visualizer.blackwaterrobotics.org> using
-`wrangler.jsonc`; other branches get preview links on the pull request.
+`wrangler.jsonc`; other branches get preview links on the pull request. When a deploy of `main`
+succeeds, `record-deployment.yml` lists it under Deployments on the repo home page.
 
 ## Credits and license
 

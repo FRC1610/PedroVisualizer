@@ -1,0 +1,26 @@
+# Cloudflare Workers Builds deploys main but doesn't tell GitHub about it.
+# When its check passes on the latest commit of main, record a deployment to
+# the "production" environment, so the repo home page lists it under
+# Deployments with a link to the site.
+name: Record deployment
+on:
+  check_run:
+    types: [completed]
+
+permissions:
+  deployments: write
+
+jobs:
+  record:
+    # check_run workflows run on the default branch, so github.sha is the tip
+    # of main; matching it skips checks on preview branches and older commits.
+    if: >-
+      startsWith(github.event.check_run.name, 'Workers Builds')
+      && github.event.check_run.conclusion == 'success'
+      && github.event.check_run.head_sha == github.sha
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://visualizer.blackwaterrobotics.org
+    steps:
+      - run: echo "Cloudflare deployed ${{ github.sha }} to https://visualizer.blackwaterrobotics.org"

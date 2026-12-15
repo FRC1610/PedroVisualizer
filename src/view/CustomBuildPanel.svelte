@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ExternalLink } from "@lucide/svelte";
+  import { ExternalLink, TriangleAlert } from "@lucide/svelte";
   import { surfaceClass } from "../lib/components/ui/styles";
   import { APP_VERSION, BUILD_NAME, BUILD_REPO_URL } from "../version";
 </script>
@@ -14,6 +14,13 @@
     <span class="font-mono">v{APP_VERSION}</span>
   </p>
   <p>This is a custom build of the Pedro Pathing Visualizer.</p>
+  <p class="flex gap-1.5">
+    <TriangleAlert class="mt-0.5 size-3.5 shrink-0 text-warning" />
+    <span>
+      Saved locations and disabled paths don't carry over to the main
+      visualizer.
+    </span>
+  </p>
   <a
     class="inline-flex items-center gap-1 self-start text-primary underline-offset-2 hover:underline"
     href={BUILD_REPO_URL}
