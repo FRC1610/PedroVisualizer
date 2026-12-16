@@ -3,6 +3,8 @@ import "./app.css";
 import { mount } from "svelte";
 import App from "./App.svelte";
 
+// The page summary in index.html is for search engines; the app replaces it.
+document.getElementById("page-summary")?.remove();
 const app = mount(App, { target: document.body });
 
 // Register the service worker only in production builds. In development it
