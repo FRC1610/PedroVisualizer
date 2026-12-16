@@ -4,12 +4,14 @@ This guide walks through building an autonomous route in the
 [27248 Custom Build](https://visualizer.blackwaterrobotics.org), from the start pose to exported
 code.
 
-The screenshots come from `pnpm docs:screenshots`, which runs these steps in a browser. Retake them
+The screenshots come from `pnpm docs:screenshots`, which runs these steps in a browser. The
+overview, collision, grid and playback pictures use team 27248's primary auto
+(`docs/screenshots/Primary-Auto-Path.pp.json`); the steps in between start from a new project. Retake them
 whenever the app changes (see [development.md](development.md#docs-screenshots)).
 
 ## The screen
 
-![The visualizer with the Layers panel, the field, and the Path panel](images/01-screen.png)
+![The visualizer with a seven-path route open](images/01-screen.png)
 
 - **Layers** (left) lists paths, obstacles, saved locations, overlays and the robot's live pose.
 - **The field** (middle) is where you drag points. The toolbar on its left has the Select, Pen,
@@ -99,9 +101,10 @@ The ⋮ menu beside **Saved locations** shares them between projects:
 
 Click the eye beside **Obstacles** to turn obstacles on. Red marks on the field and the timeline
 show where the robot, plus its safety margin, hits an obstacle or the wall. A red number beside a
-path counts its collisions. Hover the number or a red mark to see what it hits.
+path counts its collisions. Hover the number or a red mark to see what it hits. Below, one curve of the primary auto has been
+pulled too close to the Blue HIVE.
 
-![Two paths hitting obstacles, marked in red](images/09-collision.png)
+![A path cutting too close to the Blue HIVE, marked in red](images/09-collision.png)
 
 If a path is meant to touch something, such as parking against a wall, turn off **Check for
 collisions** for that path or group. The safety margin still applies to every other path.

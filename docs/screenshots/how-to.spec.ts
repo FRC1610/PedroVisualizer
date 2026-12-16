@@ -7,6 +7,8 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
  */
 
 const IMAGES = "docs/images";
+/** Team 27248's primary auto, for the screenshots of a finished route. */
+const PRIMARY = "docs/screenshots/Primary-Auto-Path.pp.json";
 
 const shot = (target: Page | Locator, name: string) =>
   target.screenshot({ path: `${IMAGES}/${name}.png`, animations: "disabled" });
@@ -41,6 +43,17 @@ async function shotAround(
   });
 }
 
+/** Open a project file with File > Open from computer…. */
+async function openProject(page: Page, path: string) {
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "File" }).click();
+  await page.getByRole("menuitem", { name: /Open from computer/ }).click();
+  await (await chooser).setFiles(path);
+  await expect(
+    page.getByText("Primary Start to Flower 1 Staging", { exact: true }),
+  ).toBeVisible();
+}
+
 async function pointCenter(page: Page, selector: string) {
   const box = (await page.locator(selector).boundingBox())!;
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
@@ -58,8 +71,19 @@ test("how to build paths", async ({ page }) => {
   // Let the field image finish loading.
   await page.waitForTimeout(500);
 
-  // 1. The screen.
+  // 1. The screen, with a finished route open.
+  await openProject(page, PRIMARY);
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(300);
   await shot(page, "01-screen");
+
+  // The steps build a route from a new project.
+  await page.getByRole("button", { name: "File" }).click();
+  await page.getByRole("menuitem", { name: /New project/ }).click();
+  const discard = page.getByRole("button", { name: "Discard changes" });
+  if (await discard.isVisible().catch(() => false)) await discard.click();
+  await expect(page.locator("#point-1-0")).toBeVisible();
+  await expect(page.locator("#point-2-0")).toHaveCount(0);
 
   // 2. The start pose: click an empty part of the field.
   const fieldBox = (await field.boundingBox())!;
@@ -143,12 +167,17 @@ test("how to build paths", async ({ page }) => {
   await shotAround(page, [layers, menu], "08-location-menu");
   await page.keyboard.press("Escape");
 
-  // 8. Obstacles and collisions: drive a path into an obstacle.
-  await layers.getByRole("button", { name: "Turn obstacles on" }).click();
-  await page.getByRole("button", { name: "Add path (W)" }).click();
-  await inspector.getByLabel("End X", { exact: true }).fill("90");
-  await inspector.getByLabel("End Y", { exact: true }).fill("100");
-  await inspector.getByLabel("End Y", { exact: true }).press("Tab");
+  // 8. Obstacles and collisions, on the finished route: pull one path's
+  // control point toward the Blue HIVE so it cuts the corner too close.
+  await openProject(page, PRIMARY);
+  const obstaclesOn = layers.getByRole("button", { name: "Turn obstacles on" });
+  if (await obstaclesOn.isVisible().catch(() => false))
+    await obstaclesOn.click();
+  await layers
+    .getByText("Primary Flower 1 Staging to Flower 2", { exact: true })
+    .click();
+  await inspector.getByLabel("CP1 X", { exact: true }).fill("96");
+  await inspector.getByLabel("CP1 X", { exact: true }).press("Tab");
   // Wait out the "Saved" toast, so it isn't in the picture.
   await expect(toast).toHaveCount(0, { timeout: 15000 });
   await shot(page, "09-collision");
@@ -160,6 +189,10 @@ test("how to build paths", async ({ page }) => {
     ],
     "10-check-collisions",
   );
+
+  // Back to the route as the team drives it.
+  await openProject(page, PRIMARY);
+  await page.keyboard.press("Escape");
 
   // 9. Grid and coordinates.
   await page.getByRole("button", { name: "Grid (G)" }).click();
