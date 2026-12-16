@@ -1,4 +1,4 @@
-# Pedro Pathing Visualizer - Blackwater Custom Build
+# Pedro Pathing Visualizer - Blackwater Build
 
 **App: <https://visualizer.blackwaterrobotics.org>**
 

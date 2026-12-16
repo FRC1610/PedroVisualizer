@@ -1,6 +1,6 @@
 # Changelog
 
-What each release of the Blackwater Custom Build added, newest first. The app's first-run window
+What each release of the Blackwater Build added, newest first. The app's first-run window
 shows this file.
 
 Add a section for each pull request into `main`, under the version it will get (one past `main`'s).
@@ -8,8 +8,8 @@ Each release is a `## version (YYYY-MM-DD)` heading followed by `-` bullets. Oth
 
 ## 27248.2026.4 (2026-12-16)
 
-- This window, with a changelog.
-- Renamed to the Blackwater Custom Build. Versions still start with 27248.
+- This window, with a changelog. It shows again after each new version.
+- Renamed to the Blackwater Build. Versions still start with 27248.
 - Export field as image can use the light or dark BioBuzz field.
 - Link previews and search engine details for the site.
 - Drag overlays into an order. Each robot shows its overlay's number.

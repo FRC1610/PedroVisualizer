@@ -1,7 +1,7 @@
 # How to build paths
 
 This guide walks through building an autonomous route in the
-[Blackwater Custom Build](https://visualizer.blackwaterrobotics.org), from the start pose to exported
+[Blackwater Build](https://visualizer.blackwaterrobotics.org), from the start pose to exported
 code.
 
 The screenshots come from `pnpm docs:screenshots`, which runs these steps in a browser. The
@@ -12,8 +12,8 @@ whenever the app changes (see [development.md](development.md#docs-screenshots))
 ## The first visit
 
 The first time you open the app, a window lists what each version added and warns that the main
-Pedro Pathing Visualizer drops some of this build's data. Click **I Understand** to start. It won't
-show again in that browser.
+Pedro Pathing Visualizer drops some of this build's data. Click **I Understand** to start. It shows
+again after each new version, so you see what changed.
 
 ![The first-run window, with the changelog and the warning](images/00-welcome.png)
 
