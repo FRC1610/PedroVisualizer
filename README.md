@@ -11,6 +11,7 @@ drawing, simulating and exporting FTC autonomous paths. Desktop browsers only.
 - [Changes from Pedro-Pathing/Visualizer](docs/changes.md): what this build adds, and file
   compatibility
 - [Development](docs/development.md): setup, scripts, project layout, syncing and deployment
+- [Contributing](CONTRIBUTING.md): how to propose a change, and the rules for AI tools
 
 ## Credits and license
 

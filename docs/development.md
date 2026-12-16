@@ -79,6 +79,9 @@ scripts/                version bump used by the workflow
 Work goes on one branch at a time and into `main` on FRC1610/PedroVisualizer by pull request. Start a
 new branch from `main` after the last one merges.
 
+See [CONTRIBUTING.md](../CONTRIBUTING.md) for the checklist, and [AGENTS.md](../AGENTS.md) for the
+rules AI agents follow.
+
 ### Syncing with upstream
 
 ```sh
