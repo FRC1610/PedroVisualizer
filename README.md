@@ -9,12 +9,16 @@ This is team 27248's build of [Pedro-Pathing/Visualizer](https://github.com/Pedr
 
 ## Changes from Pedro-Pathing/Visualizer
 
-- Saved locations
+- Saved locations, which can be kept in the browser or a file and added to other projects
 - Disabling paths and groups
+- Turning off collision checks for one path or group
+- Collision warnings that name the obstacle or wall
+- Shift-drag to line a point up with the one before it
+- Coordinate labels on the field
 - Tooltips on the disable, delete path, lock and save location buttons
 
 Files from Pedro-Pathing's app open here. Files from this build open there too, but it drops saved
-locations and `disabled` flags when it saves.
+locations, `disabled` flags and per-path collision settings when it saves.
 
 ### Syncing with upstream
 
@@ -33,16 +37,22 @@ Fix any conflicts, run the checks and tests, and open a pull request into `main`
   the pen tool, and group paths into chains.
 - **Saved locations** – save a path's end point with the bookmark beside its lock, then pick it from
   the dropdown under another path's points. The pencil renames or deletes a location; deleting one
-  doesn't move any paths.
+  doesn't move any paths. The ⋮ menu beside Saved locations keeps them in this browser or a
+  `.locations.json` file, and adds them to another project. Importing also reads a project file's
+  locations.
 - **Disabling paths** – turn a path or group off with its power button in the Layers panel or the
   inspector. Disabled paths stay in the file but are skipped by playback, collision checks and code
   export; the next enabled path starts where the last enabled one ends.
+- **Collision checks** – with obstacles on, red marks show where the robot hits an obstacle or the
+  wall; hover a mark or a path's red count to see what it hits. Turn off "Check for collisions" on
+  a path or group that is meant to touch something; the safety margin still applies everywhere else.
 - **Heading interpolation** – constant, linear, tangential (optionally reversed), and piecewise.
 - **Simulation** – playback with a trapezoidal motion profile from your robot's velocity and
   acceleration limits, a scrubbable timeline, onion-skin traces and ghost paths.
 - **Robot model** – length, width, drivetrain center offset, safety margin and a custom image.
 - **Fields** – BIOBUZZ (light and dark), DECODE, INTO THE DEEP, CENTERSTAGE, or your own image.
-- **Tools** – grid with snap, ruler, protractor and coordinate picker.
+- **Tools** – grid with snap, coordinate labels, ruler, protractor and coordinate picker. Hold Shift
+  while dragging a point to keep it level with, or straight above or below, the point before it.
 - **Mirroring** – mirror a project across the field centerline, or mirror on export.
 - **Code export** – Java or Kotlin, as an OpMode, a path class or coordinates; also a points array.
 - **Other exports** – `.pp.json` project, field image, GIF.

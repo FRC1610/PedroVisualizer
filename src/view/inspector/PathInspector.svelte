@@ -25,6 +25,7 @@
     atomicSegments,
     flattenToAtomicSegments,
     isPathDisabled,
+    isPathIgnoringObstacles,
   } from "../../utils/pathTraversal";
   import { optimizeBlocker } from "../../lib/optimizer/optimizer";
   import { useEditor } from "../../state/editor.svelte";
@@ -40,8 +41,10 @@
     deletePathTooltip,
     disableTooltip,
     lockPointTooltip,
+    obstacleCheckDescription,
     saveLocationTooltip,
   } from "../pathTooltips";
+  import Toggle from "../../lib/components/ui/Toggle.svelte";
   import SavedLocationPicker from "../../lib/components/SavedLocationPicker.svelte";
 
   interface Props {
@@ -63,6 +66,12 @@
   /** Skipped because a group around it is disabled, not by its own switch. */
   let inDisabledGroup = $derived(
     !line.disabled && isPathDisabled(project.doc.lines, line.id),
+  );
+  let obstaclesOn = $derived(Boolean(settings.experimentalFeatures?.obstacles));
+  /** Skipped because a group around it skips collision checks. */
+  let inIgnoringGroup = $derived(
+    !line.ignoreObstacles &&
+      isPathIgnoringObstacles(project.doc.lines, line.id),
   );
   let isOnlyPath = $derived(atomicSegments(project.doc.lines).length <= 1);
   /** A through-curve's inner points replace its control points. */
@@ -228,6 +237,20 @@
         }))}
     />
   </label>
+
+  {#if obstaclesOn}
+    <Toggle
+      label="Check for collisions"
+      description={obstacleCheckDescription(
+        "path",
+        Boolean(line.ignoreObstacles),
+        inIgnoringGroup,
+      )}
+      checked={!line.ignoreObstacles && !inIgnoringGroup}
+      disabled={line.locked || inIgnoringGroup}
+      onchange={() => editor.toggleIgnoreObstacles([line.id])}
+    />
+  {/if}
 
   <ColorField
     label="Color"

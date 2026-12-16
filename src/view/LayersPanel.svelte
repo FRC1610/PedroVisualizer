@@ -21,6 +21,7 @@
   import ObstacleList from "./layers/ObstacleList.svelte";
   import OverlayList from "./layers/OverlayList.svelte";
   import SavedLocationList from "./layers/SavedLocationList.svelte";
+  import SavedLocationMenu from "./layers/SavedLocationMenu.svelte";
 
   interface Props {
     settings: Settings;
@@ -134,6 +135,9 @@
       title="Saved locations"
       count={project.doc.savedLocations.length || undefined}
     >
+      {#snippet actions()}
+        <SavedLocationMenu />
+      {/snippet}
       <SavedLocationList />
     </PanelSection>
 

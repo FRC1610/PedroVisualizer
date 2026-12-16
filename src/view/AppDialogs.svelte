@@ -10,6 +10,7 @@
   import SettingsDialog from "../lib/components/SettingsDialog.svelte";
   import ProgressDialog from "../lib/components/ProgressDialog.svelte";
   import SavedLocationDialog from "../lib/components/SavedLocationDialog.svelte";
+  import LocationLibraryDialog from "../lib/components/LocationLibraryDialog.svelte";
   import CustomBuildNotice from "../lib/components/CustomBuildNotice.svelte";
   import DialogHost from "../lib/components/ui/DialogHost.svelte";
   import ToastHost from "../lib/components/ui/ToastHost.svelte";
@@ -69,6 +70,7 @@
 <CommandPalette {actions} bind:open={dialogs.palette} />
 
 <SavedLocationDialog />
+<LocationLibraryDialog />
 
 <CustomBuildNotice />
 

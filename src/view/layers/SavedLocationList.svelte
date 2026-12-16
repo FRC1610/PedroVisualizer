@@ -41,7 +41,7 @@
   {#if project.doc.savedLocations.length === 0}
     <p class="px-2 py-1 text-xs text-body">
       No saved locations. Use the bookmark beside a path's end point to save
-      one.
+      one, or add some from the menu above.
     </p>
   {/if}
 </div>

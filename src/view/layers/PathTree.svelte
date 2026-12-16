@@ -1,10 +1,16 @@
 <script lang="ts">
-  import { ChevronDown, Power, PowerOff } from "@lucide/svelte";
+  import { ChevronDown, Power, PowerOff, ShieldOff } from "@lucide/svelte";
+  import type { Collision } from "../../model/collision";
   import type { PathListItem } from "../../types";
   import { useEditor } from "../../state/editor.svelte";
   import { usePlayback } from "../../state/playback.svelte";
   import { useProject } from "../../state/project.svelte";
-  import { findPathById, isPathDisabled } from "../../utils/pathTraversal";
+  import {
+    findPathById,
+    isPathDisabled,
+    isPathIgnoringObstacles,
+  } from "../../utils/pathTraversal";
+  import { collisionSummary } from "../collisionLabels";
   import { disableTooltip } from "../pathTooltips";
 
   const project = useProject();
@@ -19,13 +25,25 @@
   let dropTargetId: string | null = $state(null);
   let dropPosition: "before" | "after" = $state("before");
 
-  let collisionCounts = $derived.by(() => {
-    const counts: Record<string, number> = {};
-    for (const { lineId } of playback.collisions) {
-      if (lineId) counts[lineId] = (counts[lineId] ?? 0) + 1;
+  /** Each path's collisions, keyed by its id. */
+  let collisionsByPath = $derived.by(() => {
+    const byPath: Record<string, Collision[]> = {};
+    for (const collision of playback.collisions) {
+      if (collision.lineId) {
+        (byPath[collision.lineId] ??= []).push(collision);
+      }
     }
-    return counts;
+    return byPath;
   });
+
+  const UNCHECKED_TOOLTIP =
+    "Collision checks off\nThis path can touch obstacles and the field wall without a warning.";
+
+  /** Badge hover text: what the path hits, so nobody has to guess. */
+  function collisionTooltip(collisions: Collision[]) {
+    const count = collisions.length;
+    return `${collisionSummary(collisions, project.doc.shapes)}\n${count} collision${count === 1 ? "" : "s"}. To allow it on purpose, select the path and turn off "Check for collisions".`;
+  }
 
   function colorOf(id: string) {
     const path = findPathById(project.doc.lines, id);
@@ -83,7 +101,8 @@
 {#snippet row(item: PathListItem, depth: number)}
   {@const selected = editor.selectedPathIds.includes(item.id)}
   {@const primary = editor.primarySelectedId === item.id}
-  {@const count = collisionCounts[item.id]}
+  {@const hits = collisionsByPath[item.id] ?? []}
+  {@const unchecked = isPathIgnoringObstacles(project.doc.lines, item.id)}
   {@const off = isPathDisabled(project.doc.lines, item.id)}
   {@const ownOff = ownDisabled(item.id)}
   <div
@@ -164,12 +183,21 @@
     >
       {#if ownOff}<PowerOff />{:else}<Power />{/if}
     </button>
-    {#if count}
+    {#if hits.length}
       <span
-        class="rounded-full bg-danger px-1.5 text-[10px] leading-4 font-semibold text-accent-foreground"
-        title={`${count} collision${count === 1 ? "" : "s"}`}
+        class="cursor-help rounded-full bg-danger px-1.5 text-[10px] leading-4 font-semibold text-accent-foreground"
+        title={collisionTooltip(hits)}
+        aria-label={collisionSummary(hits, project.doc.shapes)}
       >
-        {count}
+        {hits.length}
+      </span>
+    {:else if unchecked && playback.checksCollisions}
+      <span
+        class="cursor-help text-body [&_svg]:size-3.5"
+        title={UNCHECKED_TOOLTIP}
+        aria-label="Collision checks off"
+      >
+        <ShieldOff />
       </span>
     {/if}
   </div>

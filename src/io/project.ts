@@ -28,9 +28,9 @@ import { normalizeRobotConfig } from "./robot";
 /**
  * The format files are written in, kept equal to upstream Pedro-Pathing's so
  * files move freely between the two. This build also writes `savedLocations`
- * and the `disabled` flag on paths; upstream opens such files without a warning
- * but ignores both, so saving there drops the locations and drives disabled
- * paths again.
+ * and the `disabled` and `ignoreObstacles` flags on paths; upstream opens such
+ * files without a warning but ignores them, so saving there drops the
+ * locations, drives disabled paths again and checks every path for collisions.
  */
 export const PROJECT_VERSION = "2.0.0";
 

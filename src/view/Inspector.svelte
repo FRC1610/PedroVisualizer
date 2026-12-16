@@ -58,7 +58,7 @@
     {:else if several}
       <SelectionInspector />
     {:else if selectedGroup}
-      <GroupInspector group={selectedGroup} />
+      <GroupInspector group={selectedGroup} settings={prefs.settings} />
     {:else if editor.selectedLine}
       <PathInspector line={editor.selectedLine} settings={prefs.settings} />
     {:else}

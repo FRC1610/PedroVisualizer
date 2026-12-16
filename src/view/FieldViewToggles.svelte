@@ -2,6 +2,7 @@
   import {
     Angle,
     Grid3x3,
+    Hash,
     Lock,
     LockOpen,
     Magnet,
@@ -12,6 +13,7 @@
   import {
     gridSize,
     protractorLockToRobot,
+    showCoordinates,
     showGrid,
     showProtractor,
     showRuler,
@@ -19,6 +21,7 @@
   } from "../stores";
   import {
     cycleGrid,
+    toggleCoordinates,
     toggleProtractor,
     toggleProtractorLock,
     toggleRuler,
@@ -55,6 +58,14 @@
       <Magnet />
     </IconButton>
   {/if}
+  <IconButton
+    label={$showCoordinates ? "Hide coordinates" : "Show coordinates"}
+    tooltip={`${$showCoordinates ? "Hide" : "Show"} coordinates\nLabels the walls in inches from the bottom-left corner (0,0). Labels sit on the grid lines and thin out when the grid is too fine to read.`}
+    active={$showCoordinates}
+    onclick={toggleCoordinates}
+  >
+    <Hash />
+  </IconButton>
   <IconButton label="Ruler (R)" active={$showRuler} onclick={toggleRuler}>
     <Ruler />
   </IconButton>

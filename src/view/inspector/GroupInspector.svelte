@@ -1,7 +1,11 @@
 <script lang="ts">
-  import type { CompoundPath, Heading, Path } from "../../types";
+  import type { CompoundPath, Heading, Path, Settings } from "../../types";
   import { updatePathById } from "../../model/commands";
-  import { atomicSegments } from "../../utils/pathTraversal";
+  import {
+    atomicSegments,
+    isPathIgnoringObstacles,
+  } from "../../utils/pathTraversal";
+  import { obstacleCheckDescription } from "../pathTooltips";
   import { useEditor } from "../../state/editor.svelte";
   import { useProject } from "../../state/project.svelte";
   import Button from "../../lib/components/ui/Button.svelte";
@@ -11,12 +15,20 @@
 
   interface Props {
     group: CompoundPath;
+    settings: Settings;
   }
 
-  let { group }: Props = $props();
+  let { group, settings }: Props = $props();
 
   const project = useProject();
   const editor = useEditor();
+
+  let obstaclesOn = $derived(Boolean(settings.experimentalFeatures?.obstacles));
+  /** Skipped because a group around this one skips collision checks. */
+  let inIgnoringGroup = $derived(
+    !group.ignoreObstacles &&
+      isPathIgnoringObstacles(project.doc.lines, group.id),
+  );
 
   function edit(field: string, update: (path: Path) => Path) {
     project.apply(updatePathById(group.id, update), {
@@ -51,6 +63,20 @@
     checked={!group.disabled}
     onchange={() => editor.toggleDisabled([group.id])}
   />
+
+  {#if obstaclesOn}
+    <Toggle
+      label="Check for collisions"
+      description={obstacleCheckDescription(
+        "group",
+        Boolean(group.ignoreObstacles),
+        inIgnoringGroup,
+      )}
+      checked={!group.ignoreObstacles && !inIgnoringGroup}
+      disabled={inIgnoringGroup}
+      onchange={() => editor.toggleIgnoreObstacles([group.id])}
+    />
+  {/if}
 
   <p class="text-xs text-body">
     {group.segments.length} direct children, {atomicSegments(group.segments)

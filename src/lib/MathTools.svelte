@@ -1,6 +1,12 @@
 <script lang="ts">
-  import { showRuler, showProtractor, showGrid } from "../stores";
+  import {
+    showCoordinates,
+    showGrid,
+    showProtractor,
+    showRuler,
+  } from "../stores";
   import type { Axis } from "../view/viewport";
+  import CoordinateLabels from "./components/mathtools/CoordinateLabels.svelte";
   import FieldGrid from "./components/mathtools/FieldGrid.svelte";
   import RulerOverlay from "./components/mathtools/RulerOverlay.svelte";
   import ProtractorOverlay from "./components/mathtools/ProtractorOverlay.svelte";
@@ -17,6 +23,10 @@
 
 {#if $showGrid}
   <FieldGrid {x} {y} />
+{/if}
+
+{#if $showCoordinates}
+  <CoordinateLabels {x} {y} />
 {/if}
 
 {#if $showRuler && fieldElement}

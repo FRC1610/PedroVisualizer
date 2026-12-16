@@ -4,6 +4,8 @@ import { writable } from "svelte/store";
 export const showRuler = writable(false);
 export const showProtractor = writable(false);
 export const showGrid = writable(false);
+/** Coordinate labels along the bottom and left walls. */
+export const showCoordinates = writable(false);
 export const protractorLockToRobot = writable(true);
 function createGridSizeStore() {
   const { subscribe, set, update } = writable(12);

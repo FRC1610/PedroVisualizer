@@ -71,9 +71,14 @@ export class Playback {
     }),
   );
 
+  /** Whether collisions are checked at all: only while obstacles are on. */
+  checksCollisions: boolean = $derived.by(() =>
+    Boolean(this.#getSettings().experimentalFeatures?.obstacles),
+  );
+
   /** Where the open project's robot hits an obstacle or wall, when obstacles are on. */
   collisions: Collision[] = $derived.by(() =>
-    this.#getSettings().experimentalFeatures?.obstacles
+    this.checksCollisions
       ? findCollisions(this.#project.doc, this.prediction.timeline)
       : [],
   );
