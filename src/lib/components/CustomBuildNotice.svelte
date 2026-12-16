@@ -4,21 +4,12 @@
   import Button from "./ui/Button.svelte";
   import { APP_VERSION, BUILD_NAME } from "../../version";
   import { CHANGELOG } from "../../changelog";
-
-  /** Set once the user has acknowledged the notice in this browser. */
-  const STORAGE_KEY = "customBuildNoticeAcknowledged";
-
-  function acknowledged(): boolean {
-    try {
-      return localStorage.getItem(STORAGE_KEY) === "true";
-    } catch {
-      return false;
-    }
-  }
+  import { acknowledgeNotice, noticeNeeded } from "../../utils/buildNotice";
 
   const BUTTON_ID = "custom-build-notice-ok";
 
-  let open = $state(!acknowledged());
+  // Shows again whenever the version changes.
+  let open = $state(noticeNeeded(APP_VERSION));
 
   // Focus the button so Enter or Space acknowledges.
   $effect(() => {
@@ -26,16 +17,12 @@
   });
 
   function acknowledge() {
-    try {
-      localStorage.setItem(STORAGE_KEY, "true");
-    } catch {
-      // Storage unavailable: the notice shows again on the next visit.
-    }
+    acknowledgeNotice(APP_VERSION);
     open = false;
   }
 </script>
 
-<!-- Shown on the first visit; only the button closes it. -->
+<!-- Shown on the first visit and after each new version; only the button closes it. -->
 <Modal
   isOpen={open}
   titleId="custom-build-notice-title"
@@ -108,8 +95,9 @@
         Warning
       </h3>
       <p class="text-sm">
-        This is a custom build of the Pedro Pathing Visualizer. It adds saved
-        locations and disabled paths, which the main visualizer doesn't support.
+        This is a custom build of the Pedro Pathing Visualizer by Blackwater
+        Robotics, FTC 27248. It adds saved locations and disabled paths, which
+        the main visualizer doesn't support.
       </p>
       <p class="text-sm">
         Files exported from this build may lose data if used with the main
