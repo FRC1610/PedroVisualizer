@@ -38,6 +38,7 @@ export class GifExport {
         color: overlay.color,
         opacity: Math.max(0.2, 1 - index * 0.15),
         honorLocked: false,
+        label: String(index + 1),
       }));
     }
     return [{ ...this.#project.doc, settings: this.#prefs.settings }];

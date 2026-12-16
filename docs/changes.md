@@ -17,6 +17,7 @@ doesn't. [how-to-build-paths.md](how-to-build-paths.md) shows how to use each on
 | Help menu                  | A **?** menu beside Settings links to Pedro Pathing's pathing docs and this build's guide.                                                                                |
 | Image background           | Export field as image can use the light or dark field image, whatever the app's theme.                                                                                    |
 | First-run window           | Shows the changelog beside the warning about data the main visualizer drops.                                                                                              |
+| Overlay order              | Drag overlays into an order. Each one's number shows in the list and on its robot, on the field and in GIFs.                                                              |
 | Tooltips                   | The disable, delete, lock and save location buttons explain what they do.                                                                                                 |
 
 ## Files

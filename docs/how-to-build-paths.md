@@ -6,7 +6,7 @@ code.
 
 The screenshots come from `pnpm docs:screenshots`, which runs these steps in a browser. The
 overview, curve, collision, grid and playback pictures use team 27248's primary auto
-(`docs/screenshots/Primary-Auto-Path.pp.json`); the steps in between start from a new project. Retake them
+(`docs/screenshots/Primary-Auto-Path.pp.json`), and the overlay picture adds the secondary auto; the steps in between start from a new project. Retake them
 whenever the app changes (see [development.md](development.md#docs-screenshots)).
 
 ## The first visit
@@ -181,6 +181,17 @@ such as DECODE, don't show the choice.
 
 Files from this build open in the main Pedro Pathing Visualizer, but it drops the features in
 [changes.md](changes.md) when it saves them.
+
+## 12. Compare autos with overlays
+
+**Overlays** in Layers lists the projects saved in this browser. Tick up to four to show them on the
+field together, each with its own robot, in place of the open project. Playback runs them all at
+once, so you can check that your auto and your partner's stay out of each other's way.
+
+Each overlay gets a number and a color. The same number is drawn on its robot, on the field and in
+an exported GIF. Drag the overlays in the list to change the order.
+
+![The primary and secondary autos as overlays 1 and 2](images/16-overlays.png)
 
 ## Keyboard shortcuts
 

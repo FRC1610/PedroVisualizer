@@ -9,6 +9,8 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 const IMAGES = "docs/images";
 /** Team 27248's primary auto, for the screenshots of a finished route. */
 const PRIMARY = "docs/screenshots/Primary-Auto-Path.pp.json";
+/** Team 27248's secondary auto, shown with the primary as overlays. */
+const SECONDARY = "docs/screenshots/Secondary-Auto-Path.pp.json";
 
 const shot = (target: Page | Locator, name: string) =>
   target.screenshot({ path: `${IMAGES}/${name}.png`, animations: "disabled" });
@@ -305,4 +307,58 @@ test("how to build paths", async ({ page }) => {
   await expect(imageDialog).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(imageDialog).toHaveCount(0);
+
+  // Overlays: the primary and secondary autos together. Turned on
+  // secondary first, then the primary is dragged up to 1.
+  await page.evaluate(
+    (files) => {
+      const now = Date.now();
+      localStorage.setItem(
+        "pp_files",
+        JSON.stringify(
+          Object.fromEntries(
+            Object.entries(files).map(([name, content]) => [
+              name,
+              { content, modified: now },
+            ]),
+          ),
+        ),
+      );
+    },
+    {
+      "Primary-Auto-Path.pp.json": readFileSync(PRIMARY, "utf8"),
+      "Secondary-Auto-Path.pp.json": readFileSync(SECONDARY, "utf8"),
+    },
+  );
+  await page.reload();
+  await expect(page.locator("#point-1-0")).toBeVisible();
+  // Close the other sections so the overlay list has room.
+  const sectionHeader = (title: string) =>
+    layers.locator("button[aria-expanded]", { hasText: title }).first();
+  for (const section of ["Paths", "Obstacles", "Saved locations"]) {
+    const header = sectionHeader(section);
+    if ((await header.getAttribute("aria-expanded")) === "true")
+      await header.click();
+  }
+  await sectionHeader("Overlays").click();
+  for (const name of [
+    "Secondary-Auto-Path.pp.json",
+    "Primary-Auto-Path.pp.json",
+  ]) {
+    await layers.getByText(name, { exact: true }).click();
+  }
+  const overlayRows = layers.getByRole("listitem");
+  await expect(overlayRows).toHaveCount(2);
+  await overlayRows.nth(1).dragTo(overlayRows.nth(0), {
+    targetPosition: { x: 40, y: 2 },
+  });
+  await expect(overlayRows.nth(0)).toContainText("Primary-Auto-Path");
+  await expect(overlayRows.nth(1)).toContainText("Secondary-Auto-Path");
+  await expect(page.getByAltText("Robot 2")).toBeVisible();
+  await page.waitForTimeout(500);
+  await shotAround(
+    page,
+    [overlayRows.nth(0), overlayRows.nth(1), field],
+    "16-overlays",
+  );
 });

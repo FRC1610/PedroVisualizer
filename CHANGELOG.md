@@ -12,6 +12,7 @@ Each release is a `## version (YYYY-MM-DD)` heading followed by `-` bullets. Oth
 - Renamed to the Blackwater Custom Build. Versions still start with 27248.
 - Export field as image can use the light or dark BioBuzz field.
 - Link previews and search engine details for the site.
+- Drag overlays into an order. Each robot shows its overlay's number.
 
 ## 27248.2026.3 (2026-12-15)
 
