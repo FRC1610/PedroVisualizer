@@ -1,0 +1,28 @@
+# Changes from Pedro-Pathing/Visualizer
+
+What this build does that [Pedro-Pathing/Visualizer](https://github.com/Pedro-Pathing/Visualizer)
+doesn't. [how-to-build-paths.md](how-to-build-paths.md) shows how to use each one.
+
+| Feature                    | What it does                                                                                                                                                              |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Saved locations            | Save a path's end point under a name, then end other paths there from a dropdown.                                                                                         |
+| Sharing saved locations    | Keep saved locations in the browser or a `.locations.json` file and add them to other projects (**File > Import saved locations…**). Importing also reads a project file. |
+| Disabling paths and groups | Turn a path or group off without deleting it. Playback, collision checks and export skip it.                                                                              |
+| Per-path collision checks  | Turn off collision checks for one path or group that is meant to touch something, instead of lowering the safety margin for the whole project.                            |
+| Named collisions           | Collision warnings say which obstacle, or the wall, the robot hits.                                                                                                       |
+| Shift-drag                 | Hold Shift while dragging a point to line it up with the point before it.                                                                                                 |
+| Coordinate labels          | A toggle labels the X and Y axes along the walls, in inches, on the grid lines.                                                                                           |
+| Labeled point fields       | Each point's X and Y boxes are labeled, styled like the Robot readouts.                                                                                                   |
+| Tooltips                   | The disable, delete, lock and save location buttons explain what they do.                                                                                                 |
+
+## Files
+
+Files from Pedro-Pathing's app open here unchanged. Files from this build open there too, but when
+it saves them it drops:
+
+- saved locations,
+- the `disabled` flag, so disabled paths are driven again,
+- the per-path collision setting, so every path is checked again.
+
+Both apps write file format 2.0.0. This build's own version, shown in Settings and the Layers panel,
+is separate from the file format.

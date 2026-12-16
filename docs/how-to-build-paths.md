@@ -1,0 +1,158 @@
+# How to build paths
+
+This guide walks through building an autonomous route in the
+[27248 Custom Build](https://visualizer.blackwaterrobotics.org), from the start pose to exported
+code.
+
+The screenshots come from `pnpm docs:screenshots`, which runs these steps in a browser. Retake them
+whenever the app changes (see [development.md](development.md#docs-screenshots)).
+
+## The screen
+
+![The visualizer with the Layers panel, the field, and the Path panel](images/01-screen.png)
+
+- **Layers** (left) lists paths, obstacles, saved locations, overlays and the robot's live pose.
+- **The field** (middle) is where you drag points. The toolbar on its left has the Select, Pen,
+  Coordinate and Add path tools. The toolbar on its right has the grid, coordinates, ruler and
+  protractor.
+- **The inspector** (right) edits whatever is selected: a path, a group, an obstacle, or the
+  project.
+- **The playback bar** (bottom) plays the route and shows its time and length.
+
+A new project has one path. Each path starts where the one before it ends.
+
+## 1. Set the start pose
+
+Click an empty part of the field to show the project in the inspector. Type the start X and Y, or
+drag the robot on the field. Open **Robot** to set its size and safety margin, and **Motion** to
+set its speeds.
+
+![The project inspector with the start pose](images/02-start.png)
+
+## 2. Add a path
+
+Click **+** in the toolbar, press `W`, or double-click the field. Drag the new end point, or type
+its X and Y in the inspector. Each point (control points, then the end) has its own X and Y boxes,
+with a lock and, for the end, a bookmark.
+
+![A second path added after the first](images/03-add-path.png)
+
+## 3. Line points up
+
+Hold `Shift` while dragging a point to keep it level with the point before it, or straight above or
+below it. A dashed line shows what it's lined up with. The grid's magnet button snaps points to the
+grid.
+
+![Shift-dragging an end point level with the path's start](images/04-shift-drag.png)
+
+## 4. Curve the path
+
+Click **+ Control point** in the inspector, press `A`, or right-click the path. Drag control points
+to bend the path. `S` removes the last control point.
+
+![A path curved with one control point](images/05-control-point.png)
+
+## 5. Set the heading
+
+Under **Heading**, pick how the robot turns along the path:
+
+- **Constant** holds one heading.
+- **Linear** turns from one heading to another.
+- **Tangential** faces along the path. **Reverse** drives it backward.
+- **Piecewise** sets different headings for different parts of the path.
+
+![The path inspector with points and heading](images/06-heading.png)
+
+**Wait after the path** adds a pause before the next path starts.
+
+## 6. Save locations you use again
+
+Click the bookmark beside the end point to save it under a name. Other paths can then end there
+from the **End at a saved location** dropdown.
+
+![Naming a saved location](images/07-save-location.png)
+
+The ⋮ menu beside **Saved locations** shares them between projects:
+
+- **Save all in this browser**, then **Add from this browser…** in another project.
+- **Export saved locations** and **Import saved locations…** to pass them around the team.
+  Importing a project file adds its saved locations. **File > Import saved locations…** does the
+  same.
+
+![The saved locations menu](images/08-location-menu.png)
+
+## 7. Check for collisions
+
+Click the eye beside **Obstacles** to turn obstacles on. Red marks on the field and the timeline
+show where the robot, plus its safety margin, hits an obstacle or the wall. A red number beside a
+path counts its collisions. Hover the number or a red mark to see what it hits.
+
+![Two paths hitting obstacles, marked in red](images/09-collision.png)
+
+If a path is meant to touch something, such as parking against a wall, turn off **Check for
+collisions** for that path or group. The safety margin still applies to every other path.
+
+![The Check for collisions switch](images/10-check-collisions.png)
+
+**+** beside Obstacles adds an obstacle. Drag its corners to shape it.
+
+## 8. Use the grid and coordinates
+
+The grid button cycles through 1", 3", 6" and 12" grids, then off (`G`). The **#** button labels
+the X axis along the bottom wall and the Y axis along the left wall, in inches from the bottom-left
+corner. Labels follow the grid lines and skip some when the grid is too fine to read.
+The ruler (`R`) and protractor measure on the field.
+
+![The 12 inch grid with coordinate labels](images/11-grid.png)
+
+## 9. Play it back
+
+Press **Play** or `Space`. Drag along the timeline to scrub, and press `Home` to go back to the
+start. The robot moves at the speeds set under **Motion**.
+
+![Playback partway through the route](images/12-playback.png)
+
+## 10. Group and disable paths
+
+- Select several paths in Layers (`Ctrl`-click or `Shift`-click) and press `Ctrl+G` to group them.
+  `Ctrl+Shift+G` ungroups.
+- Drag paths in Layers to reorder them.
+- The power button beside a path turns it off without deleting it. Playback, collision checks and
+  export skip it, and the next path starts where the last enabled one ends.
+
+## 11. Save and export
+
+**File** saves the project as a `.pp.json` file, in the browser or on your computer.
+**Duplicate mirrored…** makes the other alliance's version. **Import saved locations…** adds the
+saved locations from a `.locations.json` or project file.
+
+![The File menu](images/13-file-menu.png)
+
+**Export** writes Java or Kotlin code for Pedro Pathing, a points array, the project file, an image
+of the field, or a GIF of the route.
+
+![The Export menu](images/14-export.png)
+
+Files from this build open in the main Pedro Pathing Visualizer, but it drops the features in
+[changes.md](changes.md) when it saves them.
+
+## Keyboard shortcuts
+
+`Mod` is ⌘ on macOS and Ctrl elsewhere.
+
+| Action                         | Keys                              |
+| ------------------------------ | --------------------------------- |
+| Command palette                | `Mod+K`                           |
+| Open / Save / Save as file     | `Mod+O` / `Mod+S` / `Mod+Shift+S` |
+| Undo / Redo                    | `Mod+Z` / `Mod+Shift+Z`, `Ctrl+Y` |
+| Add path                       | `W`                               |
+| Add / remove control point     | `A` / `S`                         |
+| Delete selected point          | `Delete`, `Backspace`             |
+| Group / ungroup paths          | `Mod+G` / `Mod+Shift+G`           |
+| Pen tool / coordinate picker   | `P` / `C`                         |
+| Play / pause                   | `Space`, `K`                      |
+| Back to start                  | `Home`                            |
+| Cycle grid size / ruler        | `G` / `R`                         |
+| Line a point up while dragging | `Shift`                           |
+| Toggle layers / inspector      | `Mod+[` / `Mod+]`                 |
+| Settings                       | `Mod+,`                           |
