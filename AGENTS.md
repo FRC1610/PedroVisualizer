@@ -69,6 +69,8 @@ After any change a user can see:
 2. Run `pnpm docs:screenshots` and look at every image that changed. Fix bad crops, stray toasts or
    half-open dialogs before committing.
 3. Add a line to [docs/changes.md](docs/changes.md) for features upstream doesn't have.
+4. Add the change to [CHANGELOG.md](CHANGELOG.md), under the version this pull request will get (one past
+   `main`'s). The first-run window shows it.
 
 The route screenshots use team 27248's real auto, `docs/screenshots/Primary-Auto-Path.pp.json`.
 

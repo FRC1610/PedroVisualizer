@@ -50,6 +50,8 @@ layout and how deployment works.
 - Update [docs/how-to-build-paths.md](docs/how-to-build-paths.md), run `pnpm docs:screenshots`, and
   look at the new images before committing them.
 - Add a line to [docs/changes.md](docs/changes.md) for anything upstream doesn't have.
+- Add what your pull request adds to [CHANGELOG.md](CHANGELOG.md), under the next version. The first-run
+  window shows it.
 
 ### If you change project files
 

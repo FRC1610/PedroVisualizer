@@ -1,13 +1,21 @@
 # How to build paths
 
 This guide walks through building an autonomous route in the
-[27248 Custom Build](https://visualizer.blackwaterrobotics.org), from the start pose to exported
+[Blackwater Custom Build](https://visualizer.blackwaterrobotics.org), from the start pose to exported
 code.
 
 The screenshots come from `pnpm docs:screenshots`, which runs these steps in a browser. The
 overview, curve, collision, grid and playback pictures use team 27248's primary auto
 (`docs/screenshots/Primary-Auto-Path.pp.json`); the steps in between start from a new project. Retake them
 whenever the app changes (see [development.md](development.md#docs-screenshots)).
+
+## The first visit
+
+The first time you open the app, a window lists what each version added and warns that the main
+Pedro Pathing Visualizer drops some of this build's data. Click **I Understand** to start. It won't
+show again in that browser.
+
+![The first-run window, with the changelog and the warning](images/00-welcome.png)
 
 ## The screen
 

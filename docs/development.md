@@ -107,6 +107,9 @@ the branch's version one past `main`'s, if it isn't already ahead, and commits t
 to …". When `main` changes, it checks every open pull request again, so two open at once don't merge
 with the same number. After the bot bumps your branch, pull before pushing more work.
 
+Add an entry for the new version at the top of [CHANGELOG.md](../CHANGELOG.md). The first-run window lists it
+under "What's new".
+
 To start a new year's numbers, change the version by hand in a pull request (for example to
 `27248.2027.0`); the workflow leaves a version that is already ahead alone.
 

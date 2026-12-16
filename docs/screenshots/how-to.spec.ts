@@ -65,6 +65,11 @@ test("how to build paths", async ({ page }) => {
   const layers = page.getByRole("complementary", { name: "Layers" });
 
   await page.goto("/");
+  // The first-run window: the changelog and the warning.
+  const welcome = page.getByRole("dialog");
+  await expect(welcome.getByText("What's new")).toBeVisible();
+  await page.waitForTimeout(400);
+  await shotAround(page, [welcome], "00-welcome");
   await page.getByRole("button", { name: "I Understand" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.locator("#point-1-0")).toBeVisible();
