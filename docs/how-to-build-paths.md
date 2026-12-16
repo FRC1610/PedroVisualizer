@@ -20,6 +20,10 @@ whenever the app changes (see [development.md](development.md#docs-screenshots))
 - **The inspector** (right) edits whatever is selected: a path, a group, an obstacle, or the
   project.
 - **The playback bar** (bottom) plays the route and shows its time and length.
+- **The top bar** has the File and Export menus, undo and redo, Help and Settings. **Help** (**?**)
+  links to Pedro Pathing's guide to its pathing code and to this guide.
+
+![The Help menu](images/01b-help-menu.png)
 
 A new project has one path. Each path starts where the one before it ends.
 

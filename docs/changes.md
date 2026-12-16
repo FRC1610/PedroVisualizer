@@ -14,6 +14,7 @@ doesn't. [how-to-build-paths.md](how-to-build-paths.md) shows how to use each on
 | Coordinate labels          | A toggle labels the X and Y axes along the walls, in inches, on the grid lines.                                                                                           |
 | Labeled point fields       | Each point's X and Y boxes are labeled, styled like the Robot readouts.                                                                                                   |
 | Tuning import              | Read forward and strafe velocity and braking from Pedro Pathing tuning output or a `Constants` file into Motion.                                                          |
+| Help menu                  | A **?** menu beside Settings links to Pedro Pathing's pathing docs and this build's guide.                                                                                |
 | Tooltips                   | The disable, delete, lock and save location buttons explain what they do.                                                                                                 |
 
 ## Files

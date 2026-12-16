@@ -12,3 +12,9 @@ export const SOURCE_REPO_URL = "https://github.com/Pedro-Pathing/Visualizer";
 
 /** This build's own repository. */
 export const BUILD_REPO_URL = "https://github.com/FRC1610/PedroVisualizer";
+
+/** Pedro Pathing's own guide to its pathing API. */
+export const PEDRO_PATHING_DOCS_URL = "https://pedropathing.com/docs/pathing";
+
+/** This build's guide to building paths, on GitHub. */
+export const HOW_TO_BUILD_PATHS_URL = `${BUILD_REPO_URL}/blob/main/docs/how-to-build-paths.md`;

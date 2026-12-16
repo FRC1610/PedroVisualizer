@@ -77,6 +77,20 @@ test("how to build paths", async ({ page }) => {
   await page.waitForTimeout(300);
   await shot(page, "01-screen");
 
+  // The Help menu, beside Settings.
+  await page.getByRole("button", { name: "Help" }).click();
+  await expect(page.getByRole("menu")).toBeVisible();
+  await shotAround(
+    page,
+    [
+      page.getByRole("button", { name: "Help" }),
+      page.getByRole("button", { name: "Settings" }),
+      page.getByRole("menu"),
+    ],
+    "01b-help-menu",
+  );
+  await page.keyboard.press("Escape");
+
   // The steps build a route from a new project.
   await page.getByRole("button", { name: "File" }).click();
   await page.getByRole("menuitem", { name: /New project/ }).click();
