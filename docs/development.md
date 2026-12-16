@@ -71,6 +71,7 @@ src/
 public/                 field images, robot images, service worker, GIF worker
 test/, e2e/             Vitest and Playwright suites
 docs/                   user guide, changes, this file, and the screenshot script
+scripts/                version bump used by the workflow
 ```
 
 ## Branches and pull requests
@@ -88,6 +89,21 @@ git merge upstream/main
 ```
 
 Fix any conflicts, run the checks and tests, and open a pull request into `main`.
+
+## Versions
+
+The app's version is `version` in `package.json`, shown in Settings and the Layers panel. It looks
+like `27248.2026.3`, and each pull request into `main` raises the last number by one.
+
+`.github/workflows/version-bump.yml` does this. When a pull request is opened or pushed to, it sets
+the branch's version one past `main`'s, if it isn't already ahead, and commits that as "Bump version
+to …". When `main` changes, it checks every open pull request again, so two open at once don't merge
+with the same number. After the bot bumps your branch, pull before pushing more work.
+
+To start a new year's numbers, change the version by hand in a pull request (for example to
+`27248.2027.0`); the workflow leaves a version that is already ahead alone.
+
+The file format version is separate and stays equal to upstream's.
 
 ## CI and deployment
 
