@@ -64,6 +64,19 @@
       text-anchor="start">{formatCoordinate(position)}</text
     >
   {/each}
+  <!-- Axis names at the far ends, clear of the numbers. -->
+  <text
+    x={x(FIELD_SIZE) - 6}
+    y={y(0) - TICK - 3}
+    class="field-label text-[12px] font-bold"
+    text-anchor="end">X</text
+  >
+  <text
+    x={x(0) + TICK + 3}
+    y={y(FIELD_SIZE) + 14}
+    class="field-label text-[12px] font-bold"
+    text-anchor="start">Y</text
+  >
 </svg>
 
 <style>

@@ -3,6 +3,7 @@ import type { Settings } from "../types";
 import type { MenuItem } from "../lib/components/ui/menu";
 import { dialogRequest } from "../lib/dialog";
 import { formatKeys, type KeySpec, type Shortcut } from "../lib/shortcuts";
+import { importLocationsFromDisk } from "../lib/locationTransfer";
 import { showToast } from "../lib/toast";
 import { currentFilePath } from "../stores";
 import { downloadBlob } from "../utils/download";
@@ -110,6 +111,12 @@ export function createActions(deps: ActionDeps): Action[] {
       group: "File",
       title: "Open from computer…",
       run: () => files.openFromDisk(),
+    },
+    {
+      id: "file.importLocations",
+      group: "File",
+      title: "Import saved locations…",
+      run: () => importLocationsFromDisk(project),
     },
     {
       id: "file.save",

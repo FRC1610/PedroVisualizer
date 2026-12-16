@@ -25,6 +25,7 @@
       "file.new",
       "file.open",
       "file.import",
+      "file.importLocations",
       "separator",
       "file.save",
       "file.saveAs",
