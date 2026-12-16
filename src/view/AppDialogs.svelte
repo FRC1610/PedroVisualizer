@@ -7,6 +7,7 @@
   import type { Theme } from "../state/theme.svelte";
   import FileManager from "../lib/FileManager.svelte";
   import ExportCodeDialog from "../lib/components/ExportCodeDialog.svelte";
+  import ExportImageDialog from "../lib/components/ExportImageDialog.svelte";
   import SettingsDialog from "../lib/components/SettingsDialog.svelte";
   import ProgressDialog from "../lib/components/ProgressDialog.svelte";
   import SavedLocationDialog from "../lib/components/SavedLocationDialog.svelte";
@@ -25,9 +26,12 @@
     prefs: Prefs;
     theme: Theme;
     actions: Action[];
+    /** The field, for image export. */
+    fieldElement: HTMLElement | undefined;
   }
 
-  let { dialogs, files, gif, prefs, theme, actions }: Props = $props();
+  let { dialogs, files, gif, prefs, theme, actions, fieldElement }: Props =
+    $props();
 
   const project = useProject();
   let exportDialog = $state<ExportCodeDialog>();
@@ -53,6 +57,13 @@
   startPoint={project.doc.startPoint}
   lines={project.doc.lines}
   sequence={project.doc.sequence}
+/>
+
+<ExportImageDialog
+  bind:isOpen={dialogs.exportImage}
+  element={fieldElement}
+  fieldMap={prefs.settings.fieldMap}
+  scheme={theme.resolved}
 />
 
 <SettingsDialog

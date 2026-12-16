@@ -8,6 +8,7 @@
   import FieldPanel from "./view/FieldPanel.svelte";
   import Inspector from "./view/Inspector.svelte";
   import AppDialogs from "./view/AppDialogs.svelte";
+  import { fieldSchemeOverride } from "./lib/fieldImageExport";
   import { createActions, shortcutsFor, type ActionDeps } from "./view/actions";
   import { installShortcuts } from "./lib/shortcuts";
   import { createDefaultProject, robotConfigOf } from "./io";
@@ -127,6 +128,7 @@
     {theme}
     {files}
     {actions}
+    {fieldElement}
   />
 
   <div class="h-screen w-screen px-3 pt-17 pb-3">
@@ -162,7 +164,7 @@
       <FieldPanel
         settings={prefs.settings}
         {overlays}
-        scheme={theme.resolved}
+        scheme={$fieldSchemeOverride ?? theme.resolved}
         bind:element={fieldElement}
         bind:pixels={fieldPixels}
       />
