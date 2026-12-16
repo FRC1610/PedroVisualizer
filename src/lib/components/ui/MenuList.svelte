@@ -14,7 +14,7 @@
 <div
   class={[
     surfaceClass,
-    "min-w-52 bg-surface/95 p-1 text-sm shadow-lg",
+    "w-max min-w-52 bg-surface/95 p-1 text-sm shadow-lg",
     className,
   ]}
   role="menu"

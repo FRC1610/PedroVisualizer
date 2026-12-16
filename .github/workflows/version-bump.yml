@@ -1,0 +1,92 @@
+# Gives every pull request into main the next version: main's version with its
+# last number one higher (27248.2026.2 -> 27248.2026.3). scripts/bump-version.ts
+# does the arithmetic and leaves a branch that is already ahead alone.
+#
+# - When a PR is opened, reopened or pushed to, its branch is bumped if needed.
+# - When main moves (a PR merged), every open PR is checked again, so two PRs
+#   open at once don't merge with the same version.
+#
+# Commits pushed with GITHUB_TOKEN don't start other workflows, so the bump
+# commit gets no CI run of its own; it only changes package.json's version.
+# Pull before pushing more work to a branch this has bumped.
+name: Bump version
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: version-bump-${{ github.event.pull_request.number || 'main' }}
+
+jobs:
+  pull-request:
+    # PRs from forks can't be pushed to with this repo's token.
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Bump past main
+        env:
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          git fetch --depth=1 origin main
+          base=$(git show origin/main:package.json | jq -r .version)
+          next=$(node scripts/bump-version.ts "$base")
+          if [ -z "$next" ]; then
+            echo "Already ahead of main ($base)."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Bump version to $next"
+          git push origin "HEAD:$BRANCH"
+
+  open-pull-requests:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Bump open PRs past main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          base=$(jq -r .version package.json)
+          # Keep main's copy of the script; a branch's own may be older.
+          cp scripts/bump-version.ts "$RUNNER_TEMP/bump-version.ts"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          gh pr list --base main --state open --json headRefName,isCrossRepository \
+            --jq '.[] | select(.isCrossRepository | not) | .headRefName' |
+          while read -r branch; do
+            git fetch origin "$branch"
+            git checkout -B "$branch" "origin/$branch"
+            cp "$RUNNER_TEMP/bump-version.ts" scripts/bump-version.ts
+            next=$(node scripts/bump-version.ts "$base")
+            git checkout -- scripts/bump-version.ts 2>/dev/null || rm -f scripts/bump-version.ts
+            if [ -n "$next" ]; then
+              git commit -am "Bump version to $next"
+              git push origin "HEAD:$branch"
+              echo "$branch: $next"
+            else
+              echo "$branch: already ahead of $base"
+            fi
+          done

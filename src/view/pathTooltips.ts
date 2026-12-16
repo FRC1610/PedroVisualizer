@@ -48,3 +48,18 @@ export function saveLocationTooltip(savedAs: string | null): string {
     ? `Saved as "${savedAs}"\nPick it from the dropdown below to end other paths here. Rename or delete it with its pencil.`
     : "Save location\nSaves this end point under a name. Pick it from the dropdown below to end other paths at exactly the same spot.";
 }
+
+/** The description under the "Check for collisions" switch. */
+export function obstacleCheckDescription(
+  kind: "path" | "group",
+  ignored: boolean,
+  inIgnoringGroup = false,
+): string {
+  if (inIgnoringGroup) {
+    return "Its group skips collision checks, so this path is already skipped.";
+  }
+  const subject = kind === "group" ? "Every path inside" : "This path";
+  return ignored
+    ? `${subject} can touch obstacles and the field wall without a warning. The safety margin still applies to every other path.`
+    : `Turn off to let ${kind === "group" ? "these paths" : "this path"} touch obstacles or the wall on purpose, without lowering the safety margin for the whole project.`;
+}

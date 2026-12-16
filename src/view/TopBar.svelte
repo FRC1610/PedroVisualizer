@@ -1,6 +1,6 @@
 <script lang="ts">
   import { BUILD_NAME } from "../version";
-  import { Download, Redo2, Settings, Undo2 } from "@lucide/svelte";
+  import { CircleHelp, Download, Redo2, Settings, Undo2 } from "@lucide/svelte";
   import { currentFilePath } from "../stores";
   import { basename } from "../utils/filename";
   import { useProject } from "../state/project.svelte";
@@ -25,6 +25,8 @@
       "file.new",
       "file.open",
       "file.import",
+      "file.importLocations",
+      "file.importTuning",
       "separator",
       "file.save",
       "file.saveAs",
@@ -43,6 +45,11 @@
       "separator",
       "export.image",
       "export.gif",
+    ),
+  );
+  let helpEntries = $derived(
+    items("help.pedroPathing", "help.buildPaths").map((entry) =>
+      entry === "separator" ? entry : { ...entry, hint: "↗" },
     ),
   );
   let undo = $derived(menuItem(action("edit.undo")));
@@ -96,6 +103,9 @@
     <div class="mx-1.5 h-5 w-px bg-border"></div>
     <Menu label="Export" entries={exportEntries} align="end">
       {#snippet icon()}<Download />{/snippet}
+    </Menu>
+    <Menu label="Help" entries={helpEntries} align="end" iconOnly>
+      {#snippet icon()}<CircleHelp />{/snippet}
     </Menu>
     <IconButton label="Settings" onclick={action("app.settings").run}>
       <Settings />

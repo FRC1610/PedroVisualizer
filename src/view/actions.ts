@@ -3,7 +3,10 @@ import type { Settings } from "../types";
 import type { MenuItem } from "../lib/components/ui/menu";
 import { dialogRequest } from "../lib/dialog";
 import { formatKeys, type KeySpec, type Shortcut } from "../lib/shortcuts";
+import { importLocationsFromDisk } from "../lib/locationTransfer";
+import { tuningDialogOpen } from "../lib/savedLocationDialog";
 import { showToast } from "../lib/toast";
+import { HOW_TO_BUILD_PATHS_URL, PEDRO_PATHING_DOCS_URL } from "../version";
 import { currentFilePath } from "../stores";
 import { downloadBlob } from "../utils/download";
 import { exportElementAsPng } from "../utils/exportImage";
@@ -110,6 +113,18 @@ export function createActions(deps: ActionDeps): Action[] {
       group: "File",
       title: "Open from computer…",
       run: () => files.openFromDisk(),
+    },
+    {
+      id: "file.importLocations",
+      group: "File",
+      title: "Import saved locations…",
+      run: () => importLocationsFromDisk(project),
+    },
+    {
+      id: "file.importTuning",
+      group: "File",
+      title: "Import tuning results…",
+      run: () => tuningDialogOpen.set(true),
     },
     {
       id: "file.save",
@@ -295,6 +310,18 @@ export function createActions(deps: ActionDeps): Action[] {
       run: () => layout.toggle("right"),
     },
     {
+      id: "help.pedroPathing",
+      group: "Help",
+      title: "How to use Pedro Pathing",
+      run: () => openLink(PEDRO_PATHING_DOCS_URL),
+    },
+    {
+      id: "help.buildPaths",
+      group: "Help",
+      title: "How to build paths",
+      run: () => openLink(HOW_TO_BUILD_PATHS_URL),
+    },
+    {
       id: "app.settings",
       group: "View",
       title: "Settings",
@@ -440,6 +467,11 @@ export function actionById(actions: Action[], id: string): Action {
 }
 
 /** A menu row for an action, disabled while it's unavailable. */
+/** Opens a page in a new tab. */
+function openLink(url: string) {
+  window.open(url, "_blank", "noopener,noreferrer");
+}
+
 export function menuItem(action: Action, label = action.title): MenuItem {
   return {
     label,

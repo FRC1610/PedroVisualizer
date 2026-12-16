@@ -2,6 +2,7 @@ import { get } from "svelte/store";
 import {
   gridSize,
   protractorLockToRobot,
+  showCoordinates,
   showGrid,
   showProtractor,
   showRuler,
@@ -23,6 +24,7 @@ export function cycleGrid() {
   else showGrid.set(false);
 }
 
+export const toggleCoordinates = () => showCoordinates.update((on) => !on);
 export const toggleSnap = () => snapToGrid.update((on) => !on);
 export const toggleRuler = () => showRuler.update((on) => !on);
 export const toggleProtractor = () => showProtractor.update((on) => !on);

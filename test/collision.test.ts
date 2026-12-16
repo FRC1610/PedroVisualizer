@@ -269,10 +269,15 @@ describe("findCollisions", () => {
 
   it("grows a large margin no faster than 1 in per 6 in of path", () => {
     // A 7 in margin, driving straight off the wall: clearance outgrows the margin.
-    const doc = project({ x: 9, y: 70 }, [line("away", { x: 100, y: 70 })], [], {
-      ...ROBOT,
-      safetyMargin: 7,
-    });
+    const doc = project(
+      { x: 9, y: 70 },
+      [line("away", { x: 100, y: 70 })],
+      [],
+      {
+        ...ROBOT,
+        safetyMargin: 7,
+      },
+    );
     expect(collide(doc).collisions).toEqual([]);
   });
 
@@ -463,5 +468,65 @@ describe("collision performance", () => {
 
     console.info(`findCollisions(features-1.5): ${perCall.toFixed(3)} ms/call`);
     expect(perCall).toBeLessThan(5);
+  });
+});
+
+describe("ignoreObstacles", () => {
+  // Both legs cross the box: east along y 70, then back west along y 74.
+  const shapes = [box("box", 60, 60, 80, 80)];
+  const legs = (overrides: Partial<AtomicPath> = {}) => [
+    line("out", { x: 120, y: 70 }, overrides),
+    line("back", { x: 20, y: 74 }),
+  ];
+
+  it("checks every path by default", () => {
+    const { collisions } = collide(project({ x: 20, y: 70 }, legs(), shapes));
+    expect(new Set(collisions.map((c) => c.lineId))).toEqual(
+      new Set(["out", "back"]),
+    );
+  });
+
+  it("skips only the path that ignores obstacles", () => {
+    const doc = project(
+      { x: 20, y: 70 },
+      legs({ ignoreObstacles: true }),
+      shapes,
+    );
+    const { collisions } = collide(doc);
+    expect(collisions.length).toBeGreaterThan(0);
+    expect(collisions.every((c) => c.lineId === "back")).toBe(true);
+  });
+
+  it("skips the wall too for that path", () => {
+    // Runs past the right wall.
+    const doc = project(
+      { x: 120, y: 70 },
+      [line("off", { x: 141, y: 70 }, { ignoreObstacles: true })],
+      [],
+    );
+    expect(collide(doc).collisions).toEqual([]);
+  });
+
+  it("covers every path inside a group that ignores obstacles", () => {
+    const [out, back] = legs();
+    const group = {
+      kind: "compound" as const,
+      id: "group",
+      color: "#000",
+      name: "Group",
+      ignoreObstacles: true,
+      segments: [out],
+    };
+    const doc = project(
+      { x: 20, y: 70 },
+      [group as unknown as AtomicPath, back],
+      shapes,
+    );
+    doc.sequence = [
+      { kind: "path", lineId: "out" },
+      { kind: "path", lineId: "back" },
+    ];
+    const { collisions } = collide(doc);
+    expect(collisions.every((c) => c.lineId === "back")).toBe(true);
   });
 });

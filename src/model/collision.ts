@@ -17,6 +17,7 @@ import { segmentHeadingAt } from "../utils/headingInterpolation";
 import { getAngularDifference, shortestRotation } from "../utils/math";
 import {
   flattenToAtomicSegments,
+  ignoresObstacles,
   type FlatSegment,
 } from "../utils/pathTraversal";
 
@@ -76,7 +77,10 @@ function hitFootprint(pose: Pose, robot: Footprint): BasePoint[] {
   return robotFootprint({ ...pose, margin: margin - CONTACT_TOLERANCE }, robot);
 }
 
-/** Every interval of `timeline` where the robot touches an obstacle or leaves the field. */
+/**
+ * Every interval of `timeline` where the robot touches an obstacle or leaves
+ * the field. Paths marked `ignoreObstacles` are not checked.
+ */
 export function findCollisions(
   doc: ProjectDoc,
   timeline: TimelineEvent[],
@@ -204,7 +208,7 @@ function motionOf(
 ): Motion | null {
   if (event.type === "wait") return turnInPlace(event, doc.startPoint);
   const segment = event.lineId ? segmentById.get(event.lineId) : undefined;
-  if (!segment) return null;
+  if (!segment || ignoresObstacles(segment)) return null;
 
   const { curve, index } = segment;
   const profile = motionProfile(curve.length, doc.robot);

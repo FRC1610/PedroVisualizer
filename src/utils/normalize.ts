@@ -47,6 +47,7 @@ type StoredCommon = {
   name?: string;
   locked?: boolean;
   disabled?: boolean;
+  ignoreObstacles?: boolean;
   waitBefore?: WaitSegment;
   waitAfter?: WaitSegment;
   waitBeforeMs?: number;
@@ -161,6 +162,7 @@ function normalizeCommon(path: StoredPath) {
     locked: path.locked,
     // Only written when set, so files without disabled paths don't change.
     ...(path.disabled === true ? { disabled: true } : {}),
+    ...(path.ignoreObstacles === true ? { ignoreObstacles: true } : {}),
     waitBefore: path.waitBefore,
     waitAfter: path.waitAfter,
     waitBeforeMs: Math.max(

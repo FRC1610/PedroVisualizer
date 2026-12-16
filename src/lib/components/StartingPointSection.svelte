@@ -6,6 +6,7 @@
   import { useProject } from "../../state/project.svelte";
   import IconButton from "./ui/IconButton.svelte";
   import { fieldClass, labelClass } from "./ui/styles";
+  import CoordinateField from "./ui/CoordinateField.svelte";
 
   const project = useProject();
   let startPoint = $derived(project.doc.startPoint);
@@ -14,11 +15,6 @@
     project.apply(updateStartPoint(patch), {
       coalesce: field && `start.${field}`,
     });
-  }
-
-  function numberFrom(input: HTMLInputElement): number | null {
-    const value = parseFloat(input.value);
-    return Number.isNaN(value) ? null : value;
   }
 </script>
 
@@ -41,36 +37,15 @@
     {#if startPoint.locked}<Lock />{:else}<LockOpen />{/if}
   </IconButton>
 
-  <label class="flex flex-col gap-1">
-    <span class={labelClass}>X</span>
-    <input
-      class={fieldClass}
-      type="number"
-      min="0"
+  {#each ["x", "y"] as const as axis (axis)}
+    <CoordinateField
+      axis={axis.toUpperCase()}
+      ariaLabel={`Start ${axis.toUpperCase()}`}
+      value={startPoint[axis]}
+      min={0}
       max={FIELD_SIZE}
-      step="0.1"
-      value={startPoint.x}
       disabled={startPoint.locked}
-      oninput={(event) => {
-        const x = numberFrom(event.currentTarget);
-        if (x !== null) update({ x }, "x");
-      }}
+      onvalue={(value) => update({ [axis]: value }, axis)}
     />
-  </label>
-  <label class="flex flex-col gap-1">
-    <span class={labelClass}>Y</span>
-    <input
-      class={fieldClass}
-      type="number"
-      min="0"
-      max={FIELD_SIZE}
-      step="0.1"
-      value={startPoint.y}
-      disabled={startPoint.locked}
-      oninput={(event) => {
-        const y = numberFrom(event.currentTarget);
-        if (y !== null) update({ y }, "y");
-      }}
-    />
-  </label>
+  {/each}
 </div>

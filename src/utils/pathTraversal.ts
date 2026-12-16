@@ -128,6 +128,30 @@ export function drivenPaths(paths: Path[]): Path[] {
   return result;
 }
 
+/** Whether collision checks skip this segment, set on it or on a group around it. */
+export function ignoresObstacles(segment: FlatSegment): boolean {
+  return (
+    Boolean(segment.line.ignoreObstacles) ||
+    segment.ancestors.some((group) => group.ignoreObstacles)
+  );
+}
+
+/** Whether a path, or a group containing it, skips collision checks. */
+export function isPathIgnoringObstacles(paths: Path[], id: string): boolean {
+  const search = (nodes: Path[], inherited: boolean): boolean | null => {
+    for (const node of nodes) {
+      const ignored = inherited || Boolean(node.ignoreObstacles);
+      if (node.id === id) return ignored;
+      if (node.kind === "compound") {
+        const found = search(node.segments, ignored);
+        if (found !== null) return found;
+      }
+    }
+    return null;
+  };
+  return search(paths, false) ?? false;
+}
+
 /** Whether a path, or a group containing it, is disabled. */
 export function isPathDisabled(paths: Path[], id: string): boolean {
   const search = (nodes: Path[], inDisabled: boolean): boolean | null => {

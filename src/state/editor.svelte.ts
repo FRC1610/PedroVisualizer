@@ -398,6 +398,25 @@ export class EditorState {
     });
   }
 
+  /** Turn collision checks off for the paths, or back on when all are already off. */
+  toggleIgnoreObstacles(ids: string[] = this.selectedPathIds) {
+    const paths = ids
+      .map((id) => findPathById(this.#lines, id))
+      .filter((path): path is Path => path !== null);
+    if (paths.length === 0) return;
+    const ignore = !paths.every((path) => path.ignoreObstacles);
+    this.#project.apply((doc) => {
+      let lines = doc.lines;
+      for (const { id } of paths) {
+        lines = updatePath(lines, id, (path) => {
+          const { ignoreObstacles: _previous, ...rest } = path;
+          return (ignore ? { ...rest, ignoreObstacles: true } : rest) as Path;
+        });
+      }
+      return lines === doc.lines ? doc : { ...doc, lines };
+    });
+  }
+
   reorderPath(
     draggedId: string,
     targetId: string,
@@ -460,8 +479,12 @@ export class EditorState {
             lineId,
             result,
           );
-          if (optimized) this.#project.apply(setLines(normalizePaths(optimized)));
-          if (!optimized || (result as { changed?: unknown })?.changed === false)
+          if (optimized)
+            this.#project.apply(setLines(normalizePaths(optimized)));
+          if (
+            !optimized ||
+            (result as { changed?: unknown })?.changed === false
+          )
             unchanged.push(lineId);
         }),
       );

@@ -11,6 +11,7 @@ import type {
 } from "../types";
 import {
   atomicSegments,
+  flattenToAtomicSegments,
   replaceSegment,
   updatePath,
 } from "../utils/pathTraversal";
@@ -48,6 +49,48 @@ export function pointAt(
         ] ?? null
       );
   }
+}
+
+/**
+ * The point driven just before the one at `address`: the previous control or
+ * through point, else where the path starts. For an obstacle vertex, the
+ * vertex before it. Null for the start pose, which has none.
+ */
+export function previousPointOf(
+  doc: ProjectDoc,
+  address: PointAddress,
+): BasePoint | null {
+  switch (address.kind) {
+    case "start":
+      return null;
+    case "path": {
+      const segment = flattenToAtomicSegments(doc.startPoint, doc.lines, {
+        includeDisabled: true,
+      }).find((entry) => entry.line.id === address.lineId);
+      if (!segment) return null;
+      const inner = innerPoints(segment.line);
+      // Index 0 is the end point, driven after every inner point.
+      const position = address.index === 0 ? inner.length : address.index - 1;
+      return position > 0 ? (inner[position - 1] ?? null) : segment.start;
+    }
+    case "vertex": {
+      const vertices = doc.shapes.find(
+        (shape) => shape.id === address.shapeId,
+      )?.vertices;
+      if (!vertices || vertices.length < 2) return null;
+      return vertices[(address.index - 1 + vertices.length) % vertices.length];
+    }
+  }
+}
+
+/**
+ * `point` moved onto the horizontal or vertical line through `anchor`,
+ * whichever is nearer, as Shift-drag does.
+ */
+export function alignWith(point: BasePoint, anchor: BasePoint): BasePoint {
+  return Math.abs(point.x - anchor.x) < Math.abs(point.y - anchor.y)
+    ? { x: anchor.x, y: point.y }
+    : { x: point.x, y: anchor.y };
 }
 
 /** Merge `patch` into the point at `address`. */
@@ -157,6 +200,10 @@ export const updateShape =
 export const addSavedLocation =
   (location: SavedLocation): Command =>
   (doc) => ({ ...doc, savedLocations: [...doc.savedLocations, location] });
+
+export const setSavedLocations =
+  (savedLocations: SavedLocation[]): Command =>
+  (doc) => ({ ...doc, savedLocations });
 
 export const updateSavedLocation =
   (id: string, patch: Partial<Omit<SavedLocation, "id">>): Command =>

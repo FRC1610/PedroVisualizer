@@ -76,6 +76,11 @@ export type Path = {
    * group it covers every path inside.
    */
   disabled?: boolean;
+  /**
+   * Skipped by collision checks (obstacles and the field wall) while still
+   * driven. On a group it covers every path inside.
+   */
+  ignoreObstacles?: boolean;
   waitBefore?: WaitSegment;
   waitAfter?: WaitSegment;
   waitBeforeMs?: number;

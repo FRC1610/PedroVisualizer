@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Pause, Play, Repeat } from "@lucide/svelte";
-  import type { Obstacle } from "../model/collision";
+  import { collisionSummary } from "./collisionLabels";
   import { formatTime } from "../utils";
   import { useProject } from "../state/project.svelte";
   import { usePlayback } from "../state/playback.svelte";
@@ -29,18 +29,11 @@
       }),
   );
 
-  function collisionLabel(obstacle: Obstacle) {
-    if (obstacle.kind === "wall") return "Hits the field wall";
-    const shape = project.doc.shapes.find(
-      (candidate) => candidate.id === obstacle.shapeId,
-    );
-    return `Hits ${shape?.name || "an obstacle"}`;
-  }
   let bands = $derived(
     playback.collisions.map((collision) => ({
       start: percentOf(collision.start),
       end: percentOf(collision.end),
-      label: collisionLabel(collision.obstacle),
+      label: collisionSummary([collision], project.doc.shapes),
     })),
   );
 </script>

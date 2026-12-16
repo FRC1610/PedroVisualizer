@@ -25,6 +25,7 @@
     atomicSegments,
     flattenToAtomicSegments,
     isPathDisabled,
+    isPathIgnoringObstacles,
   } from "../../utils/pathTraversal";
   import { optimizeBlocker } from "../../lib/optimizer/optimizer";
   import { useEditor } from "../../state/editor.svelte";
@@ -32,6 +33,7 @@
   import Button from "../../lib/components/ui/Button.svelte";
   import { PATH_COLORS } from "../../utils/color";
   import ColorField from "../../lib/components/ui/ColorField.svelte";
+  import CoordinateField from "../../lib/components/ui/CoordinateField.svelte";
   import IconButton from "../../lib/components/ui/IconButton.svelte";
   import { fieldClass, labelClass } from "../../lib/components/ui/styles";
   import HeadingControls from "../../lib/components/HeadingControls.svelte";
@@ -40,8 +42,10 @@
     deletePathTooltip,
     disableTooltip,
     lockPointTooltip,
+    obstacleCheckDescription,
     saveLocationTooltip,
   } from "../pathTooltips";
+  import Toggle from "../../lib/components/ui/Toggle.svelte";
   import SavedLocationPicker from "../../lib/components/SavedLocationPicker.svelte";
 
   interface Props {
@@ -63,6 +67,12 @@
   /** Skipped because a group around it is disabled, not by its own switch. */
   let inDisabledGroup = $derived(
     !line.disabled && isPathDisabled(project.doc.lines, line.id),
+  );
+  let obstaclesOn = $derived(Boolean(settings.experimentalFeatures?.obstacles));
+  /** Skipped because a group around it skips collision checks. */
+  let inIgnoringGroup = $derived(
+    !line.ignoreObstacles &&
+      isPathIgnoringObstacles(project.doc.lines, line.id),
   );
   let isOnlyPath = $derived(atomicSegments(project.doc.lines).length <= 1);
   /** A through-curve's inner points replace its control points. */
@@ -162,11 +172,6 @@
       ),
     );
   }
-
-  const numberFrom = (input: HTMLInputElement) => {
-    const value = parseFloat(input.value);
-    return Number.isNaN(value) ? null : value;
-  };
 </script>
 
 <div class="flex flex-col gap-3">
@@ -229,6 +234,20 @@
     />
   </label>
 
+  {#if obstaclesOn}
+    <Toggle
+      label="Check for collisions"
+      description={obstacleCheckDescription(
+        "path",
+        Boolean(line.ignoreObstacles),
+        inIgnoringGroup,
+      )}
+      checked={!line.ignoreObstacles && !inIgnoringGroup}
+      disabled={line.locked || inIgnoringGroup}
+      onchange={() => editor.toggleIgnoreObstacles([line.id])}
+    />
+  {/if}
+
   <ColorField
     label="Color"
     value={line.color}
@@ -253,83 +272,81 @@
       {/if}
     </div>
 
-    <div
-      class="grid grid-cols-[2.75rem_1fr_1fr_auto] items-center gap-x-2 gap-y-1"
-    >
+    <!-- One card per point: its name and buttons, then X and Y like the Robot readouts. -->
+    <div class="flex flex-col gap-2">
       {#each rows as row (row.index)}
         {@const locked = Boolean(line.locked || row.point.locked)}
         {@const selected = index === row.index}
-        <span
-          class={[
-            "rounded-md py-1 text-center font-mono text-xs",
-            selected ? "bg-primary/15 text-primary" : "text-body",
-          ]}
-        >
-          {row.label}
-        </span>
-        {#each ["x", "y"] as const as axis (axis)}
-          <input
-            class={[
-              fieldClass,
-              "font-mono [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none",
-            ]}
-            type="number"
-            min="0"
-            max={FIELD_SIZE}
-            {step}
-            aria-label={`${row.label} ${axis.toUpperCase()}`}
-            value={Number(row.point[axis].toFixed(2))}
-            disabled={locked}
-            onfocus={() => (editor.selectedPointIndex = row.index)}
-            oninput={(event) => {
-              const value = numberFrom(event.currentTarget);
-              if (value !== null) movePoint(row.index, { [axis]: value });
-            }}
-          />
-        {/each}
-        <div class="flex">
-          <IconButton
-            label={row.point.locked ? "Unlock point" : "Lock point"}
-            tooltip={lockPointTooltip(
-              row.index === 0 ? "end" : "point",
-              Boolean(row.point.locked),
-              Boolean(line.locked),
-            )}
-            size="sm"
-            active={Boolean(row.point.locked)}
-            disabled={line.locked}
-            onclick={() => toggleLock(row.index, row.point)}
-          >
-            {#if row.point.locked}<Lock />{:else}<LockOpen />{/if}
-          </IconButton>
-          {#if row.index > 0}
-            <IconButton
-              label={throughPoints
-                ? "Delete through point"
-                : "Delete control point"}
-              size="sm"
-              class="hover:text-danger!"
-              disabled={locked}
-              onclick={() => {
-                editor.selectedPointIndex = row.index;
-                editor.deleteSelectedPoint();
-              }}
+        <div class="flex flex-col gap-1">
+          <div class="flex items-center justify-between">
+            <span
+              class={[
+                "rounded-md px-2 py-0.5 font-mono text-xs",
+                selected ? "bg-primary/15 text-primary" : "text-body",
+              ]}
             >
-              <X />
-            </IconButton>
-          {:else}
-            <IconButton
-              label={endMatch
-                ? `Saved as "${endMatch.name}"`
-                : "Save this location for reuse"}
-              tooltip={saveLocationTooltip(endMatch?.name ?? null)}
-              size="sm"
-              active={Boolean(endMatch)}
-              onclick={saveEndLocation}
-            >
-              {#if endMatch}<Bookmark />{:else}<BookmarkPlus />{/if}
-            </IconButton>
-          {/if}
+              {row.label}
+            </span>
+            <div class="flex">
+              <IconButton
+                label={row.point.locked ? "Unlock point" : "Lock point"}
+                tooltip={lockPointTooltip(
+                  row.index === 0 ? "end" : "point",
+                  Boolean(row.point.locked),
+                  Boolean(line.locked),
+                )}
+                size="sm"
+                active={Boolean(row.point.locked)}
+                disabled={line.locked}
+                onclick={() => toggleLock(row.index, row.point)}
+              >
+                {#if row.point.locked}<Lock />{:else}<LockOpen />{/if}
+              </IconButton>
+              {#if row.index > 0}
+                <IconButton
+                  label={throughPoints
+                    ? "Delete through point"
+                    : "Delete control point"}
+                  size="sm"
+                  class="hover:text-danger!"
+                  disabled={locked}
+                  onclick={() => {
+                    editor.selectedPointIndex = row.index;
+                    editor.deleteSelectedPoint();
+                  }}
+                >
+                  <X />
+                </IconButton>
+              {:else}
+                <IconButton
+                  label={endMatch
+                    ? `Saved as "${endMatch.name}"`
+                    : "Save this location for reuse"}
+                  tooltip={saveLocationTooltip(endMatch?.name ?? null)}
+                  size="sm"
+                  active={Boolean(endMatch)}
+                  onclick={saveEndLocation}
+                >
+                  {#if endMatch}<Bookmark />{:else}<BookmarkPlus />{/if}
+                </IconButton>
+              {/if}
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            {#each ["x", "y"] as const as axis (axis)}
+              <CoordinateField
+                axis={axis.toUpperCase()}
+                ariaLabel={`${row.label} ${axis.toUpperCase()}`}
+                value={row.point[axis]}
+                min={0}
+                max={FIELD_SIZE}
+                {step}
+                disabled={locked}
+                onfocus={() => (editor.selectedPointIndex = row.index)}
+                onvalue={(value) => movePoint(row.index, { [axis]: value })}
+              />
+            {/each}
+          </div>
         </div>
       {/each}
     </div>

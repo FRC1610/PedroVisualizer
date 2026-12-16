@@ -3,7 +3,9 @@
   import { FIELD_SIZE, LINE_WIDTH, type ColorScheme } from "../config/defaults";
   import { gridSize, showGrid, snapToGrid } from "../stores";
   import {
+    alignWith,
     pointAt,
+    previousPointOf,
     setShapes,
     updatePoint,
     type PointAddress,
@@ -42,6 +44,7 @@
   import FieldViewToggles from "./FieldViewToggles.svelte";
   import PlaybackBar from "./PlaybackBar.svelte";
   import { fieldMapSource } from "./fieldMap";
+  import { collisionSummary } from "./collisionLabels";
   import { snapPoint } from "./snap";
   import { createViewport } from "./viewport";
 
@@ -140,6 +143,8 @@
       return {
         trace,
         footprint: robotFootprint(collision.firstContact, doc.robot),
+        lineId: collision.lineId,
+        label: collisionSummary([collision], doc.shapes),
       };
     }),
   );
@@ -156,8 +161,15 @@
   type DragTarget =
     | { kind: "project"; address: PointAddress }
     | { kind: "overlay"; index: number; address: PointAddress };
-  let drag = $state<{ target: DragTarget; offset: BasePoint } | null>(null);
+  let drag = $state<{
+    target: DragTarget;
+    offset: BasePoint;
+    /** The point before the dragged one, which Shift lines it up with. */
+    anchor: BasePoint | null;
+  } | null>(null);
   let pendingMove: (() => void) | null = null;
+  /** The line a Shift-drag holds the point on, drawn while Shift is down. */
+  let alignGuide = $state<{ from: BasePoint; to: BasePoint } | null>(null);
 
   function fieldPoint(event: PointerEvent | MouseEvent): BasePoint {
     const rect = element!.getBoundingClientRect();
@@ -181,7 +193,12 @@
     const point = source && pointAt(source, target.address);
     if (!point) return;
     const mouse = fieldPoint(event);
-    drag = { target, offset: { x: point.x - mouse.x, y: point.y - mouse.y } };
+    const anchor = previousPointOf(source, target.address);
+    drag = {
+      target,
+      offset: { x: point.x - mouse.x, y: point.y - mouse.y },
+      anchor: anchor && { x: anchor.x, y: anchor.y },
+    };
     (event.currentTarget as Element)
       .closest("svg")
       ?.setPointerCapture(event.pointerId);
@@ -333,8 +350,12 @@
         editor.penStroke = [...editor.penStroke, next];
       }
     } else if (drag) {
-      const { target, offset } = drag;
-      const next = snapped({ x: point.x + offset.x, y: point.y + offset.y });
+      const { target, offset, anchor } = drag;
+      let next = snapped({ x: point.x + offset.x, y: point.y + offset.y });
+      // Shift keeps the point level with, or plumb under, the one before it.
+      if (event.shiftKey && anchor) next = alignWith(next, anchor);
+      alignGuide =
+        event.shiftKey && anchor ? { from: anchor, to: { ...next } } : null;
       scheduleMove(() => {
         if (target.kind === "project") {
           project.preview(updatePoint(target.address, next));
@@ -353,6 +374,7 @@
       flushMove();
       project.commit();
       drag = null;
+      alignGuide = null;
     }
   }
 
@@ -579,7 +601,20 @@
               selectedId={editor.selectedLineId}
               {onSegmentDown}
             />
+            {#if alignGuide}
+              <line
+                x1={alignGuide.from.x}
+                y1={alignGuide.from.y}
+                x2={alignGuide.to.x}
+                y2={alignGuide.to.y}
+                stroke={PEN_PREVIEW_COLOR}
+                stroke-width={0.4}
+                stroke-dasharray="1.5 1"
+                pointer-events="none"
+              />
+            {/if}
             {#each collisionMarks as mark, index (index)}
+              <!-- Hovering the red stretch names what it hits; pressing it selects the path as the line under it would. -->
               <path
                 d={polylinePath(mark.trace)}
                 fill="none"
@@ -587,8 +622,14 @@
                 stroke-width={LINE_WIDTH * 2.2}
                 stroke-linecap="round"
                 opacity={0.55}
-                pointer-events="none"
-              />
+                pointer-events={editor.tool === "select" ? "stroke" : "none"}
+                role="presentation"
+                onpointerdown={(event) => {
+                  if (mark.lineId) onSegmentDown(mark.lineId, event);
+                }}
+              >
+                <title>{mark.label}</title>
+              </path>
               <path
                 d={polylinePath(mark.footprint, true)}
                 fill="none"
