@@ -4,6 +4,7 @@ import type { MenuItem } from "../lib/components/ui/menu";
 import { dialogRequest } from "../lib/dialog";
 import { formatKeys, type KeySpec, type Shortcut } from "../lib/shortcuts";
 import { importLocationsFromDisk } from "../lib/locationTransfer";
+import { tuningDialogOpen } from "../lib/savedLocationDialog";
 import { showToast } from "../lib/toast";
 import { currentFilePath } from "../stores";
 import { downloadBlob } from "../utils/download";
@@ -117,6 +118,12 @@ export function createActions(deps: ActionDeps): Action[] {
       group: "File",
       title: "Import saved locations…",
       run: () => importLocationsFromDisk(project),
+    },
+    {
+      id: "file.importTuning",
+      group: "File",
+      title: "Import tuning results…",
+      run: () => tuningDialogOpen.set(true),
     },
     {
       id: "file.save",

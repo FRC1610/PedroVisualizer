@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 /**
@@ -73,6 +74,22 @@ test("how to build paths", async ({ page }) => {
     "02-start",
     inspector,
   );
+
+  // Import tuning results, from team 27248's Constants.java.
+  await inspector.getByText("Motion", { exact: true }).click();
+  await inspector
+    .getByRole("button", { name: "Import tuning results…" })
+    .click();
+  const tuning = page.getByRole("dialog");
+  await tuning
+    .getByLabel("Tuning output")
+    .fill(readFileSync("test/fixtures/foresight-constants.java.txt", "utf8"));
+  await expect(tuning.getByText("Max decel")).toBeVisible();
+  // Let the dialog finish opening before measuring it.
+  await page.waitForTimeout(400);
+  await shotAround(page, [tuning.locator("> *").first()], "02b-tuning");
+  await tuning.getByRole("button", { name: "Cancel" }).click();
+  await inspector.getByText("Motion", { exact: true }).click();
 
   // 3. Add a path; it starts where the last one ends.
   await page.getByRole("button", { name: "Add path (W)" }).click();

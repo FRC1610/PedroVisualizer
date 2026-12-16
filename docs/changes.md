@@ -13,6 +13,7 @@ doesn't. [how-to-build-paths.md](how-to-build-paths.md) shows how to use each on
 | Shift-drag                 | Hold Shift while dragging a point to line it up with the point before it.                                                                                                 |
 | Coordinate labels          | A toggle labels the X and Y axes along the walls, in inches, on the grid lines.                                                                                           |
 | Labeled point fields       | Each point's X and Y boxes are labeled, styled like the Robot readouts.                                                                                                   |
+| Tuning import              | Read forward and strafe velocity and braking from Pedro Pathing tuning output or a `Constants` file into Motion.                                                          |
 | Tooltips                   | The disable, delete, lock and save location buttons explain what they do.                                                                                                 |
 
 ## Files

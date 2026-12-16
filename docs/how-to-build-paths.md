@@ -29,6 +29,20 @@ set its speeds.
 
 ![The project inspector with the start pose](images/02-start.png)
 
+To match your robot's real speed, use your Pedro Pathing tuning results. In **Motion**, click
+**Import tuning results…** (also in the File menu). Paste the code the tuner gives you, or click
+**Open file…** and pick your `Constants.java` or `.kt` file. It reads the Foresight tuner and
+Pedro Pathing 1 and 2, shows each value it found next to the current one, and applies the ticked
+ones. Undo puts them back.
+
+- **Forward** and **strafe velocity** come straight from the tuner.
+- **Max decel** comes from the Foresight braking coefficients: the average rate of braking from top
+  speed to a stop. Older versions only measure coasting with no power, which is slower than the
+  robot really stops, so that one starts unticked.
+- The tuner doesn't measure acceleration or turn rate. Set those yourself.
+
+![Importing tuning results](images/02b-tuning.png)
+
 ## 2. Add a path
 
 Click **+** in the toolbar, press `W`, or double-click the field. Drag the new end point, or type

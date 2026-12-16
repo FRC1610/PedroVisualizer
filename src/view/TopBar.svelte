@@ -26,6 +26,7 @@
       "file.open",
       "file.import",
       "file.importLocations",
+      "file.importTuning",
       "separator",
       "file.save",
       "file.saveAs",

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { RotateCcw } from "@lucide/svelte";
+  import { FileUp, RotateCcw } from "@lucide/svelte";
   import type { RobotConfig } from "../../../types";
   import { DEFAULT_SETTINGS } from "../../../config/defaults";
   import Button from "../ui/Button.svelte";
@@ -9,6 +9,7 @@
   import { showToast } from "../../toast";
   import { updateRobot } from "../../../model/commands";
   import { useProject } from "../../../state/project.svelte";
+  import { tuningDialogOpen } from "../../savedLocationDialog";
 
   const project = useProject();
   let settings = $derived(project.doc.robot);
@@ -113,7 +114,14 @@
     onInput={(v) => setNumber(v, "kFriction", 0)}
   />
 
-  <div>
+  <div class="flex flex-wrap gap-1">
+    <Button
+      size="sm"
+      variant="ghost"
+      onclick={() => tuningDialogOpen.set(true)}
+    >
+      <FileUp class="size-3.5" /> Import tuning results…
+    </Button>
     <Button size="sm" variant="ghost" onclick={resetMotionParameters}>
       <RotateCcw class="size-3.5" /> Reset to defaults
     </Button>

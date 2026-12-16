@@ -11,6 +11,7 @@
   import ProgressDialog from "../lib/components/ProgressDialog.svelte";
   import SavedLocationDialog from "../lib/components/SavedLocationDialog.svelte";
   import LocationLibraryDialog from "../lib/components/LocationLibraryDialog.svelte";
+  import TuningImportDialog from "../lib/components/TuningImportDialog.svelte";
   import CustomBuildNotice from "../lib/components/CustomBuildNotice.svelte";
   import DialogHost from "../lib/components/ui/DialogHost.svelte";
   import ToastHost from "../lib/components/ui/ToastHost.svelte";
@@ -71,6 +72,7 @@
 
 <SavedLocationDialog />
 <LocationLibraryDialog />
+<TuningImportDialog />
 
 <CustomBuildNotice />
 
