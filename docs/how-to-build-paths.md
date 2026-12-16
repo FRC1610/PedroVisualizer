@@ -5,7 +5,7 @@ This guide walks through building an autonomous route in the
 code.
 
 The screenshots come from `pnpm docs:screenshots`, which runs these steps in a browser. The
-overview, collision, grid and playback pictures use team 27248's primary auto
+overview, curve, collision, grid and playback pictures use team 27248's primary auto
 (`docs/screenshots/Primary-Auto-Path.pp.json`); the steps in between start from a new project. Retake them
 whenever the app changes (see [development.md](development.md#docs-screenshots)).
 
@@ -66,7 +66,14 @@ grid.
 Click **+ Control point** in the inspector, press `A`, or right-click the path. Drag control points
 to bend the path. `S` removes the last control point.
 
-![A path curved with one control point](images/05-control-point.png)
+In team 27248's primary auto, a straight path from Flower 1 Staging to Flower 2 runs into the Blue
+HIVE (with obstacles on, the red stretch shows where):
+
+![A straight path clipping the Blue HIVE](images/05-straight.png)
+
+One control point to the right bends it around the HIVE:
+
+![The same path curved with one control point, clear of the HIVE](images/05-control-point.png)
 
 ## 5. Set the heading
 
@@ -101,10 +108,9 @@ The ⋮ menu beside **Saved locations** shares them between projects:
 
 Click the eye beside **Obstacles** to turn obstacles on. Red marks on the field and the timeline
 show where the robot, plus its safety margin, hits an obstacle or the wall. A red number beside a
-path counts its collisions. Hover the number or a red mark to see what it hits. Below, one curve of the primary auto has been
-pulled too close to the Blue HIVE.
+path counts its collisions. Hover the number or a red mark to see what it hits. Below is the straight path from step 4.
 
-![A path cutting too close to the Blue HIVE, marked in red](images/09-collision.png)
+![The straight path hitting the Blue HIVE, marked in red](images/09-collision.png)
 
 If a path is meant to touch something, such as parking against a wall, turn off **Check for
 collisions** for that path or group. The safety margin still applies to every other path.

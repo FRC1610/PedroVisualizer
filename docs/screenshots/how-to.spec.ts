@@ -135,10 +135,7 @@ test("how to build paths", async ({ page }) => {
   await page.mouse.up();
   await page.keyboard.up("Shift");
 
-  // 5. Curve it with a control point.
-  await inspector.getByRole("button", { name: /Control point/ }).click();
-  await page.waitForTimeout(200);
-  await shotAround(page, [field], "05-control-point");
+  // 5. Curves are shown later, on the finished route.
 
   // 6. Heading.
   await shotAround(
@@ -167,19 +164,23 @@ test("how to build paths", async ({ page }) => {
   await shotAround(page, [layers, menu], "08-location-menu");
   await page.keyboard.press("Escape");
 
-  // 8. Obstacles and collisions, on the finished route: pull one path's
-  // control point toward the Blue HIVE so it cuts the corner too close.
+  // 4 and 8. Curves and collisions, on the finished route. Straight, the
+  // path from Flower 1 Staging to Flower 2 runs into the Blue HIVE; its
+  // control point bends it around.
   await openProject(page, PRIMARY);
-  const obstaclesOn = layers.getByRole("button", { name: "Turn obstacles on" });
+  const obstaclesOn = layers.getByRole("button", {
+    name: "Turn obstacles on",
+  });
   if (await obstaclesOn.isVisible().catch(() => false))
     await obstaclesOn.click();
   await layers
     .getByText("Primary Flower 1 Staging to Flower 2", { exact: true })
     .click();
-  await inspector.getByLabel("CP1 X", { exact: true }).fill("96");
-  await inspector.getByLabel("CP1 X", { exact: true }).press("Tab");
+  await inspector.getByRole("button", { name: "Delete control point" }).click();
   // Wait out the "Saved" toast, so it isn't in the picture.
   await expect(toast).toHaveCount(0, { timeout: 15000 });
+  await page.waitForTimeout(200);
+  await shotAround(page, [field], "05-straight");
   await shot(page, "09-collision");
   await shotAround(
     page,
@@ -189,6 +190,13 @@ test("how to build paths", async ({ page }) => {
     ],
     "10-check-collisions",
   );
+
+  await inspector.getByRole("button", { name: /Control point/ }).click();
+  await inspector.getByLabel("CP1 X", { exact: true }).fill("124.35");
+  await inspector.getByLabel("CP1 Y", { exact: true }).fill("72.35");
+  await inspector.getByLabel("CP1 Y", { exact: true }).press("Tab");
+  await page.waitForTimeout(200);
+  await shotAround(page, [field], "05-control-point");
 
   // Back to the route as the team drives it.
   await openProject(page, PRIMARY);
