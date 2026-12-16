@@ -8,7 +8,8 @@ const understand = (page: Page) =>
 
 /** The Introduction a fresh browser shows after the custom build notice. */
 const introduction = (page: Page) =>
-  page.getByRole("dialog", { name: /./ }).filter({ hasText: "Introduction" });
+  // By its title element: the fading notice's changelog also says "Introduction".
+  page.getByRole("dialog").filter({ has: page.locator("#introduction-title") });
 
 /** Loads the app, then closes the notice and Introduction a fresh browser shows. */
 async function openApp(page: Page) {
