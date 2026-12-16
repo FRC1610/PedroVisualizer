@@ -11,7 +11,6 @@
   import { setShapes } from "../model/commands";
   import { useEditor } from "../state/editor.svelte";
   import { useProject } from "../state/project.svelte";
-  import { usePlayback } from "../state/playback.svelte";
   import type { Overlays } from "../state/overlays.svelte";
   import IconButton from "../lib/components/ui/IconButton.svelte";
   import PanelSection from "../lib/components/ui/PanelSection.svelte";
@@ -41,7 +40,6 @@
 
   const project = useProject();
   const editor = useEditor();
-  const playback = usePlayback();
 
   let overlaysOpen = $state(false);
   let obstaclesOn = $derived(Boolean(settings.experimentalFeatures?.obstacles));
@@ -147,52 +145,6 @@
       bind:open={overlaysOpen}
     >
       <OverlayList {overlays} />
-    </PanelSection>
-
-    <PanelSection title="Robot">
-      {@const pose = playback.robotPose}
-      {@const readouts = [
-        { label: "X", value: pose.x.toFixed(1), unit: "in" },
-        { label: "Y", value: pose.y.toFixed(1), unit: "in" },
-        { label: "Heading", value: pose.heading.toFixed(0), unit: "°" },
-        { label: "t", value: pose.t?.toFixed(3) ?? "–", unit: "" },
-      ]}
-      <dl class="grid grid-cols-2 gap-1.5 px-1" aria-label="Drivetrain pose">
-        {#each readouts as { label, value, unit } (label)}
-          <div
-            class="flex flex-col gap-0.5 rounded-lg border border-border bg-base/60 px-2.5 py-1.5"
-          >
-            <dt
-              class="text-[10px] font-medium tracking-wide text-body uppercase"
-            >
-              {label}
-            </dt>
-            <dd
-              class="flex items-baseline gap-1 font-mono text-sm text-heading tabular-nums"
-            >
-              {value}
-              {#if unit}<span class="text-[10px] text-body">{unit}</span>{/if}
-            </dd>
-          </div>
-        {/each}
-      </dl>
-      <!-- The padding widens the hover target beyond the thin bar. -->
-      <div
-        class="mx-1 mt-0.5 cursor-help py-1.5"
-        role="progressbar"
-        title="t: how far the robot is along the current path segment, from 0 (start) to 1 (end)"
-        aria-label="Progress along the current segment"
-        aria-valuemin={0}
-        aria-valuemax={1}
-        aria-valuenow={pose.t ?? 0}
-      >
-        <div class="h-1 overflow-hidden rounded-full bg-border">
-          <div
-            class="h-full rounded-full bg-primary"
-            style={`width: ${(pose.t ?? 0) * 100}%`}
-          ></div>
-        </div>
-      </div>
     </PanelSection>
   </div>
 </aside>

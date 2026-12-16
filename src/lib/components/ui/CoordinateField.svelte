@@ -1,7 +1,8 @@
 <script lang="ts">
   /**
-   * An editable coordinate in the Robot panel's readout style: a small axis
-   * label over the value, with its unit.
+   * An editable coordinate: a small axis label over the value, with its unit.
+   * The browser's up/down arrows, shown on hover like the robot size boxes,
+   * and the arrow keys move it a quarter inch.
    */
   interface Props {
     /** Shown above the value, e.g. "X". */
@@ -24,7 +25,7 @@
     ariaLabel,
     min,
     max,
-    step = 0.1,
+    step = 0.25,
     disabled = false,
     unit = "in",
     onfocus,
@@ -40,7 +41,7 @@
   </span>
   <span class="flex items-baseline gap-1">
     <input
-      class="w-full min-w-0 bg-transparent font-mono text-sm text-heading tabular-nums outline-none [appearance:textfield] disabled:cursor-not-allowed [&::-webkit-inner-spin-button]:appearance-none"
+      class="w-full min-w-0 bg-transparent font-mono text-sm text-heading tabular-nums outline-none disabled:cursor-not-allowed"
       type="number"
       {min}
       {max}
