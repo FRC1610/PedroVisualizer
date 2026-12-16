@@ -4,6 +4,7 @@ import { parseProject, serializeProject, type ProjectDoc } from "../io";
 import { updatePoint, type PointAddress } from "../model/commands";
 import { activePaths } from "../stores";
 import * as browserFileStore from "../utils/browserFileStore";
+import { moveNextTo } from "../utils/reorder";
 import type { ProjectStore } from "./project.svelte";
 
 /** Up to this many saved files can be shown at once. */
@@ -28,7 +29,8 @@ export class Overlays {
   #getSettings: () => Settings;
   // Debounced writers, not state; nothing renders from this.
   // eslint-disable-next-line svelte/prefer-svelte-reactivity
-  #pendingSaves = new Map<number, ReturnType<typeof debounce>>();
+  #pendingSaves = new Map<string, ReturnType<typeof debounce>>();
+  #reordered = false;
 
   constructor(project: ProjectStore, getSettings: () => Settings) {
     this.#project = project;
@@ -42,6 +44,12 @@ export class Overlays {
   }
 
   async load(filePaths: string[]) {
+    if (this.#reordered) {
+      // reorder() already rearranged the loaded docs. Reading the files again
+      // would drop an edit that hasn't been written yet.
+      this.#reordered = false;
+      return;
+    }
     const loaded: Overlay[] = [];
     for (const [index, filePath] of filePaths
       .slice(0, MAX_OVERLAYS)
@@ -70,21 +78,39 @@ export class Overlays {
     this.items = this.items.map((item, i) =>
       i === index ? { ...item, doc } : item,
     );
-    this.#saveSoon(index);
+    this.#saveSoon(overlay.filePath);
+  }
+
+  /** Moves an overlay next to another; the order sets numbers and colors. */
+  reorder(filePath: string, target: string, position: "before" | "after") {
+    const order = moveNextTo(
+      this.items.map((item) => item.filePath),
+      filePath,
+      target,
+      position,
+    );
+    this.items = order.map((path, index) => ({
+      ...this.items.find((item) => item.filePath === path)!,
+      color: OVERLAY_COLORS[index],
+    }));
+    this.#reordered = true;
+    activePaths.update((paths) =>
+      moveNextTo(paths, filePath, target, position),
+    );
   }
 
   async saveAll() {
     for (const overlay of this.items) await this.#write(overlay);
   }
 
-  #saveSoon(index: number) {
-    let save = this.#pendingSaves.get(index);
+  #saveSoon(filePath: string) {
+    let save = this.#pendingSaves.get(filePath);
     if (!save) {
       save = debounce(() => {
-        const overlay = this.items[index];
+        const overlay = this.items.find((item) => item.filePath === filePath);
         if (overlay) void this.#write(overlay);
       }, 400);
-      this.#pendingSaves.set(index, save);
+      this.#pendingSaves.set(filePath, save);
     }
     save();
   }

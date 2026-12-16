@@ -10,8 +10,8 @@ import { makePathId } from "../utils/ids";
 /**
  * Default robot dimensions
  */
-export const DEFAULT_ROBOT_LENGTH = 16;
-export const DEFAULT_ROBOT_WIDTH = 16;
+export const DEFAULT_ROBOT_LENGTH = 18;
+export const DEFAULT_ROBOT_WIDTH = 18;
 
 /**
  * Default canvas drawing settings
@@ -75,11 +75,11 @@ export const DEFAULT_SETTINGS: Settings = {
   fieldMap: "biobuzz.webp",
   robotImage: "/robot.png",
   showGhostPaths: false,
-  showOnionLayers: false,
-  onionLayerSpacing: 3, // inches between each robot body trace
+  showOnionLayers: true,
+  onionLayerSpacing: 12, // inches between each robot body trace
   onionColor: "#dc2626",
   onionNextPointOnly: false,
-  showHeadingArrow: false,
+  showHeadingArrow: true,
   showAllPoints: true,
   leftPanelWidth: 280,
   rightPanelWidth: 360,
@@ -104,8 +104,8 @@ export const DEFAULT_SETTINGS: Settings = {
  */
 export function getDefaultStartPoint(): StartPose {
   return {
-    x: 56,
-    y: 8,
+    x: 58.75,
+    y: 9,
     headingDeg: 90,
     locked: false,
   };
@@ -120,9 +120,11 @@ export function getDefaultPaths(): AtomicPath[] {
       kind: "atomic",
       id: makePathId(),
       name: "Path 1",
-      endPoint: { x: 56, y: 36 },
-      controlPoints: [],
-      heading: { type: "linear", startDeg: 90, endDeg: 180 },
+      endPoint: { x: 9.75, y: 94.75 },
+      controlPoints: [{ x: 10, y: 46.75 }],
+      // Turning on the way would swing the corners into the left wall's
+      // safety margin; test/default-project.test.ts checks it stays clear.
+      heading: { type: "linear", startDeg: 90, endDeg: 90 },
       color: "#ffc516",
       locked: false,
       waitBeforeMs: 0,

@@ -33,6 +33,8 @@ export interface GifPath {
   opacity?: number;
   /** Draw locked segments dashed and dimmer. */
   honorLocked?: boolean;
+  /** A number drawn upright on the robot, in a circle of `color`. */
+  label?: string;
 }
 
 export interface GifRequest {
@@ -121,6 +123,17 @@ export async function renderPathGif(request: GifRequest): Promise<Blob> {
           path.settings.rWidth * pixelsPerInch,
           path.opacity ?? 1,
         );
+        if (path.label) {
+          const width = path.settings.rLength * pixelsPerInch;
+          const height = path.settings.rWidth * pixelsPerInch;
+          drawLabel(
+            context,
+            path.label,
+            { x: toX(body.x), y: toY(body.y) },
+            Math.max(10, Math.min(20, Math.min(width, height) * 0.45)),
+            path.color ?? "#000000",
+          );
+        }
       });
     },
   });
@@ -169,6 +182,30 @@ function drawRobot(
   context.translate(center.x, center.y);
   context.rotate((screenHeading * Math.PI) / 180);
   context.drawImage(image, -width / 2, -height / 2, width, height);
+  context.restore();
+}
+
+/** A numbered circle, drawn upright whatever the robot's heading. */
+function drawLabel(
+  context: CanvasRenderingContext2D,
+  label: string,
+  center: BasePoint,
+  diameter: number,
+  color: string,
+) {
+  context.save();
+  context.beginPath();
+  context.arc(center.x, center.y, diameter / 2, 0, Math.PI * 2);
+  context.fillStyle = color;
+  context.fill();
+  context.lineWidth = Math.max(1.5, diameter * 0.1);
+  context.strokeStyle = "#ffffff";
+  context.stroke();
+  context.fillStyle = "#ffffff";
+  context.font = `bold ${Math.round(diameter * 0.6)}px ui-monospace, monospace`;
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.fillText(label, center.x, center.y + diameter * 0.03);
   context.restore();
 }
 

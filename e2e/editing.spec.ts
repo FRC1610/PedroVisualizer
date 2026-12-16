@@ -6,12 +6,18 @@ const ENDPOINT = "#point-1-0";
 const understand = (page: Page) =>
   page.getByRole("button", { name: "I Understand" });
 
-/** Loads the app and acknowledges the custom build notice a fresh browser shows. */
+/** The Introduction a fresh browser shows after the custom build notice. */
+const introduction = (page: Page) =>
+  // By its title element: the fading notice's changelog also says "Introduction".
+  page.getByRole("dialog").filter({ has: page.locator("#introduction-title") });
+
+/** Loads the app, then closes the notice and Introduction a fresh browser shows. */
 async function openApp(page: Page) {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
   await understand(page).click();
+  await page.getByRole("button", { name: "Skip" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.locator(ENDPOINT)).toBeVisible();
   return errors;
@@ -56,10 +62,53 @@ test("the custom build notice needs acknowledging once", async ({ page }) => {
   await expect(notice).toBeVisible();
 
   await understand(page).click();
-  await expect(notice).toHaveCount(0);
+  await expect(understand(page)).toHaveCount(0);
+  await page.getByRole("button", { name: "Skip" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.reload();
   await expect(page.locator(ENDPOINT)).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("the Introduction steps through, and Help opens it again", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await understand(page).click();
+  const intro = introduction(page);
+  await expect(intro).toContainText("1 of 6");
+  await expect(intro).toContainText("Your first path");
+
+  // The header drags the card; its buttons still click.
+  const before = (await intro.boundingBox())!;
+  await drag(page, '[data-testid="introduction-handle"]', -200, 150);
+  const after = (await intro.boundingBox())!;
+  expect(after.x).toBeCloseTo(before.x - 200, 0);
+  expect(after.y).toBeCloseTo(before.y + 150, 0);
+
+  // Each step selects what it points at, so the inspector shows it.
+  await intro.getByRole("button", { name: "Next" }).click();
+  await expect(intro).toContainText("Change the starting point");
+  await expect(page.getByRole("heading", { name: "Project" })).toBeVisible();
+  await intro.getByRole("button", { name: "Next" }).click();
+  await expect(intro).toContainText("Set the end point");
+  await expect(page.getByLabel("End X", { exact: true })).toBeVisible();
+  await intro.getByRole("button", { name: "Back" }).click();
+  await expect(intro).toContainText("Change the starting point");
+  for (let step = 2; step <= 6; step++)
+    await intro.getByRole("button", { name: /^(Next|Done)$/ }).click();
+  await expect(intro).toHaveCount(0);
+
+  // Once closed, it doesn't open by itself again.
+  await page.reload();
+  await expect(page.locator(ENDPOINT)).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Help" }).click();
+  await page.getByRole("menuitem", { name: "Show introduction" }).click();
+  await expect(intro).toContainText("1 of 6");
+  await intro.getByRole("button", { name: "Close introduction" }).click();
+  await expect(intro).toHaveCount(0);
 });
 
 test("loads without errors", async ({ page }) => {
@@ -72,14 +121,14 @@ test("dragging a point moves it, and undo and redo restore it", async ({
   page,
 }) => {
   await openApp(page);
-  await expectSelectedPoint(page, "56.0, 36.0");
+  await expectSelectedPoint(page, "9.8, 94.8");
 
   await drag(page, ENDPOINT, 120, 0);
   const moved = await selectedPoint(page);
-  expect(moved).not.toBe("56.0, 36.0");
+  expect(moved).not.toBe("9.8, 94.8");
 
   await undo(page);
-  await expectSelectedPoint(page, "56.0, 36.0");
+  await expectSelectedPoint(page, "9.8, 94.8");
   await redo(page);
   await expectSelectedPoint(page, moved);
 });
@@ -93,7 +142,7 @@ test("one drag is one undo step", async ({ page }) => {
   await undo(page);
   await expectSelectedPoint(page, afterFirst);
   await undo(page);
-  await expectSelectedPoint(page, "56.0, 36.0");
+  await expectSelectedPoint(page, "9.8, 94.8");
 });
 
 test("adding a path is undoable", async ({ page }) => {
@@ -112,10 +161,10 @@ test("typing a coordinate moves the point in one undo step", async ({
 }) => {
   await openApp(page);
   await page.getByLabel("End X", { exact: true }).fill("100");
-  await expectSelectedPoint(page, "100.0, 36.0");
+  await expectSelectedPoint(page, "100.0, 94.8");
 
   await undo(page);
-  await expectSelectedPoint(page, "56.0, 36.0");
+  await expectSelectedPoint(page, "9.8, 94.8");
 });
 
 test("the session survives a reload", async ({ page }) => {
@@ -163,7 +212,7 @@ test("duplicate mirrored opens a mirrored copy", async ({ page }) => {
   ).toBeVisible();
   // The field is 141.5" wide, so x = 56 lands on 85.5.
   await page.locator(ENDPOINT).click();
-  await expectSelectedPoint(page, "85.5, 36.0");
+  await expectSelectedPoint(page, "131.8, 94.8");
 });
 
 test("the context menu adds a control point", async ({ page }) => {

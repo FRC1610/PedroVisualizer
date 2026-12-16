@@ -9,6 +9,8 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 const IMAGES = "docs/images";
 /** Team 27248's primary auto, for the screenshots of a finished route. */
 const PRIMARY = "docs/screenshots/Primary-Auto-Path.pp.json";
+/** Team 27248's secondary auto, shown with the primary as overlays. */
+const SECONDARY = "docs/screenshots/Secondary-Auto-Path.pp.json";
 
 const shot = (target: Page | Locator, name: string) =>
   target.screenshot({ path: `${IMAGES}/${name}.png`, animations: "disabled" });
@@ -65,7 +67,17 @@ test("how to build paths", async ({ page }) => {
   const layers = page.getByRole("complementary", { name: "Layers" });
 
   await page.goto("/");
+  // The first-run window: the changelog and the warning.
+  const welcome = page.getByRole("dialog");
+  await expect(welcome.getByText("What's new")).toBeVisible();
+  await page.waitForTimeout(400);
+  await shotAround(page, [welcome], "00-welcome");
   await page.getByRole("button", { name: "I Understand" }).click();
+  // Then the Introduction, over the right side of the field.
+  await expect(page.getByText("Your first path")).toBeVisible();
+  await page.waitForTimeout(500);
+  await shot(page, "00-introduction");
+  await page.getByRole("button", { name: "Skip" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.locator("#point-1-0")).toBeVisible();
   // Let the field image finish loading.
@@ -76,6 +88,16 @@ test("how to build paths", async ({ page }) => {
   await page.keyboard.press("Escape");
   await page.waitForTimeout(300);
   await shot(page, "01-screen");
+
+  // The link preview image (og:image in index.html): the same route at 1200×630.
+  await page.setViewportSize({ width: 1200, height: 630 });
+  await page.waitForTimeout(500);
+  await page.screenshot({
+    path: "public/og-image.png",
+    animations: "disabled",
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.waitForTimeout(300);
 
   // The Help menu, beside Settings.
   await page.getByRole("button", { name: "Help" }).click();
@@ -132,8 +154,9 @@ test("how to build paths", async ({ page }) => {
   // 3. Add a path; it starts where the last one ends.
   await page.getByRole("button", { name: "Add path (W)" }).click();
   await expect(page.locator("#point-2-0")).toBeVisible();
-  await inspector.getByLabel("End X", { exact: true }).fill("90");
-  await inspector.getByLabel("End Y", { exact: true }).fill("40");
+  // Up the left side from the default path's end, clear of the HIVE.
+  await inspector.getByLabel("End X", { exact: true }).fill("34.75");
+  await inspector.getByLabel("End Y", { exact: true }).fill("118.75");
   await inspector.getByLabel("End Y", { exact: true }).press("Tab");
   await shot(page, "03-add-path");
 
@@ -216,18 +239,24 @@ test("how to build paths", async ({ page }) => {
   await openProject(page, PRIMARY);
   await page.keyboard.press("Escape");
 
-  // 9. Grid and coordinates.
-  await page.getByRole("button", { name: "Grid (G)" }).click();
-  await page
-    .getByRole("button", { name: 'Grid: 1" (G for the next size)' })
-    .click();
-  await page
-    .getByRole("button", { name: 'Grid: 3" (G for the next size)' })
-    .click();
-  await page
-    .getByRole("button", { name: 'Grid: 6" (G for the next size)' })
-    .click();
-  await page.getByRole("button", { name: "Show coordinates" }).click();
+  // An animation of the whole route, made with Export > Export animation as GIF.
+  // The GIF's size follows the field's, so a shorter window keeps the file small.
+  await page.setViewportSize({ width: 1440, height: 640 });
+  await page.waitForTimeout(300);
+  await page.getByRole("button", { name: "Export" }).click();
+  const download = page.waitForEvent("download", { timeout: 120_000 });
+  await page.getByRole("menuitem", { name: /Export animation as GIF/ }).click();
+  await (await download).saveAs(`${IMAGES}/primary-auto.gif`);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.waitForTimeout(300);
+
+  // 9. Grid and coordinates: both on from the start, at 6".
+  await expect(
+    page.getByRole("button", { name: 'Grid: 6" (G for the next size)' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Hide coordinates" }),
+  ).toBeVisible();
   await page.waitForTimeout(200);
   await shotAround(
     page,
@@ -258,5 +287,79 @@ test("how to build paths", async ({ page }) => {
     page,
     [page.getByRole("button", { name: "Export" }), page.getByRole("menu")],
     "14-export",
+  );
+
+  // Export field as image: pick a light or dark background.
+  await page.getByRole("menuitem", { name: /Export field as image/ }).click();
+  const imageDialog = page.getByRole("dialog");
+  await imageDialog.getByText("Light", { exact: true }).click();
+  await page.waitForTimeout(400);
+  await shotAround(
+    page,
+    [imageDialog.locator("> *").first()],
+    "15-export-image",
+  );
+  await imageDialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(imageDialog).toHaveCount(0);
+
+  // Escape closes it too.
+  await page.getByRole("button", { name: "Export" }).click();
+  await page.getByRole("menuitem", { name: /Export field as image/ }).click();
+  await expect(imageDialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(imageDialog).toHaveCount(0);
+
+  // Overlays: the primary and secondary autos together. Turned on
+  // secondary first, then the primary is dragged up to 1.
+  await page.evaluate(
+    (files) => {
+      const now = Date.now();
+      localStorage.setItem(
+        "pp_files",
+        JSON.stringify(
+          Object.fromEntries(
+            Object.entries(files).map(([name, content]) => [
+              name,
+              { content, modified: now },
+            ]),
+          ),
+        ),
+      );
+    },
+    {
+      "Primary-Auto-Path.pp.json": readFileSync(PRIMARY, "utf8"),
+      "Secondary-Auto-Path.pp.json": readFileSync(SECONDARY, "utf8"),
+    },
+  );
+  await page.reload();
+  await expect(page.locator("#point-1-0")).toBeVisible();
+  // Close the other sections so the overlay list has room.
+  const sectionHeader = (title: string) =>
+    layers.locator("button[aria-expanded]", { hasText: title }).first();
+  for (const section of ["Paths", "Obstacles", "Saved locations"]) {
+    const header = sectionHeader(section);
+    if ((await header.getAttribute("aria-expanded")) === "true")
+      await header.click();
+  }
+  await sectionHeader("Overlays").click();
+  for (const name of [
+    "Secondary-Auto-Path.pp.json",
+    "Primary-Auto-Path.pp.json",
+  ]) {
+    await layers.getByText(name, { exact: true }).click();
+  }
+  const overlayRows = layers.getByRole("listitem");
+  await expect(overlayRows).toHaveCount(2);
+  await overlayRows.nth(1).dragTo(overlayRows.nth(0), {
+    targetPosition: { x: 40, y: 2 },
+  });
+  await expect(overlayRows.nth(0)).toContainText("Primary-Auto-Path");
+  await expect(overlayRows.nth(1)).toContainText("Secondary-Auto-Path");
+  await expect(page.getByAltText("Robot 2")).toBeVisible();
+  await page.waitForTimeout(500);
+  await shotAround(
+    page,
+    [overlayRows.nth(0), overlayRows.nth(1), field],
+    "16-overlays",
   );
 });

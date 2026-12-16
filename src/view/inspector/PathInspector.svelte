@@ -12,7 +12,6 @@
   } from "@lucide/svelte";
   import type { AtomicPath, BasePoint, Path, Settings } from "../../types";
   import { FIELD_SIZE } from "../../config";
-  import { gridSize, showGrid, snapToGrid } from "../../stores";
   import {
     addSavedLocation,
     updatePathById,
@@ -63,7 +62,6 @@
       1,
   );
   let index = $derived(editor.selectedPointIndex);
-  let step = $derived($snapToGrid && $showGrid ? $gridSize : 0.1);
   /** Skipped because a group around it is disabled, not by its own switch. */
   let inDisabledGroup = $derived(
     !line.disabled && isPathDisabled(project.doc.lines, line.id),
@@ -340,7 +338,6 @@
                 value={row.point[axis]}
                 min={0}
                 max={FIELD_SIZE}
-                {step}
                 disabled={locked}
                 onfocus={() => (editor.selectedPointIndex = row.index)}
                 onvalue={(value) => movePoint(row.index, { [axis]: value })}

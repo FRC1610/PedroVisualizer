@@ -5,7 +5,7 @@
 export const APP_VERSION: string = __APP_VERSION__;
 
 /** How this build names itself next to "Pedro Pathing Visualizer". */
-export const BUILD_NAME = "27248 Custom Build";
+export const BUILD_NAME = "Blackwater Build";
 
 /** The project this build is forked from. */
 export const SOURCE_REPO_URL = "https://github.com/Pedro-Pathing/Visualizer";

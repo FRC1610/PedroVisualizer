@@ -31,6 +31,10 @@ to `docs/images`. After any change to a screen the guide shows, run `pnpm docs:s
 the images, and update the guide's text to match. Add a step to the script when the guide gets a new
 section.
 
+The same run saves `public/og-image.png`, the 1200×630 picture shown when someone shares a link to
+the app, and `docs/images/primary-auto.gif`, made with Export > Export animation as GIF and shown in
+the README and the guide.
+
 ## Project files
 
 Projects are saved as `.pp.json` (older `.pp` files still open). A file holds the start pose, paths,
@@ -103,10 +107,32 @@ the branch's version one past `main`'s, if it isn't already ahead, and commits t
 to …". When `main` changes, it checks every open pull request again, so two open at once don't merge
 with the same number. After the bot bumps your branch, pull before pushing more work.
 
+Add an entry for the new version at the top of [CHANGELOG.md](../CHANGELOG.md). The first-run window lists it
+under "What's new".
+
 To start a new year's numbers, change the version by hand in a pull request (for example to
 `27248.2027.0`); the workflow leaves a version that is already ahead alone.
 
 The file format version is separate and stays equal to upstream's.
+
+## Search engines
+
+`index.html` carries what search engines and link previews read:
+
+- the title, meta description and canonical URL (`https://visualizer.blackwaterrobotics.org/`);
+- Open Graph and Twitter tags, with `public/og-image.png` as the preview picture;
+- a schema.org `WebApplication` block (JSON-LD);
+- a short summary of the app in `<main id="page-summary">`, for crawlers that don't run JavaScript.
+  `src/main.ts` removes it before the app mounts.
+
+On any host other than the production domain, a script adds `<meta name="robots" content="noindex">`,
+so Workers preview links stay out of search results.
+
+`public/robots.txt` allows everything and points to `public/sitemap.xml`. Cloudflare's managed
+robots.txt setting, if on, adds its own content-signal lines above ours.
+
+After a change of domain, update the URLs in `index.html`, `robots.txt` and `sitemap.xml`, and
+resubmit the sitemap in Google Search Console and Bing Webmaster Tools.
 
 ## CI and deployment
 

@@ -458,6 +458,9 @@
             heightPx={x(robot.rWidth)}
             {settings}
             alt="Robot {index + 1}"
+            label={String(index + 1)}
+            labelColor={overlays.items[index].color}
+            labelZIndex={35 - index}
             zIndex={20 - index}
             arrowZIndex={20 - index}
             opacity={1 - index * 0.15}

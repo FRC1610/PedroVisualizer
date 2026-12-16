@@ -13,7 +13,10 @@
     <span class="font-semibold text-heading">{BUILD_NAME}</span>
     <span class="font-mono">v{APP_VERSION}</span>
   </p>
-  <p>This is a custom build of the Pedro Pathing Visualizer.</p>
+  <p>
+    This is a custom build of the Pedro Pathing Visualizer by Blackwater
+    Robotics, FTC 27248.
+  </p>
   <p class="flex gap-1.5">
     <TriangleAlert class="mt-0.5 size-3.5 shrink-0 text-warning" />
     <span>

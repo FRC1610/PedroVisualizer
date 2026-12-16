@@ -9,7 +9,66 @@
       name="apple-mobile-web-app-status-bar-style"
       content="black-translucent"
     />
-    <title>Pedro Pathing Visualizer - 27248 Custom Build</title>
+    <title>
+      Pedro Pathing Visualizer - Blackwater Build | FTC path planner
+    </title>
+    <meta
+      name="description"
+      content="Free browser tool for FTC teams to draw, simulate and export Pedro Pathing autonomous paths. Checks collisions with field elements and exports Java or Kotlin code."
+    />
+    <link rel="canonical" href="https://visualizer.blackwaterrobotics.org/" />
+    <!-- Keeps Workers preview builds and other copies out of search results. -->
+    <script>
+      if (location.hostname !== "visualizer.blackwaterrobotics.org") {
+        const robots = document.createElement("meta");
+        robots.name = "robots";
+        robots.content = "noindex";
+        document.head.append(robots);
+      }
+    </script>
+
+    <!-- Link previews (Discord, Slack, social media). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Pedro Pathing Visualizer" />
+    <meta
+      property="og:title"
+      content="Pedro Pathing Visualizer - Blackwater Build"
+    />
+    <meta
+      property="og:description"
+      content="Draw, simulate and export Pedro Pathing autonomous paths for FTC in your browser."
+    />
+    <meta
+      property="og:url"
+      content="https://visualizer.blackwaterrobotics.org/"
+    />
+    <meta
+      property="og:image"
+      content="https://visualizer.blackwaterrobotics.org/og-image.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="The visualizer with an autonomous route drawn on the field"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Pedro Pathing Visualizer - Blackwater Build",
+        "url": "https://visualizer.blackwaterrobotics.org/",
+        "description": "Free browser tool for FTC teams to draw, simulate and export Pedro Pathing autonomous paths.",
+        "applicationCategory": "DesignApplication",
+        "operatingSystem": "Any desktop web browser",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "author": { "@type": "Organization", "name": "FTC Team 27248" },
+        "image": "https://visualizer.blackwaterrobotics.org/og-image.png"
+      }
+    </script>
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <!-- Applies the saved theme before first paint; state/theme.svelte.ts owns it after. -->
@@ -27,6 +86,34 @@
     </script>
   </head>
   <body class="h-full w-full">
+    <!-- What crawlers that don't run JavaScript see. main.ts removes it when the app starts. -->
+    <main
+      id="page-summary"
+      style="max-width: 36rem; margin: 15vh auto; padding: 0 1.5rem"
+    >
+      <h1 style="font-size: 1.5rem">
+        Pedro Pathing Visualizer - Blackwater Build
+      </h1>
+      <p>
+        A free browser tool for FTC teams to draw, simulate and export
+        <a href="https://pedropathing.com/">Pedro Pathing</a> autonomous paths.
+        Plan a route on the field, check it for collisions with field elements,
+        play it back at your robot's tuned speeds, and export Java or Kotlin
+        code.
+      </p>
+      <p>Loading the app… It needs JavaScript and a desktop browser.</p>
+      <ul>
+        <li>
+          <a
+            href="https://github.com/FRC1610/PedroVisualizer/blob/main/docs/how-to-build-paths.md"
+            >How to build paths</a
+          >
+        </li>
+        <li>
+          <a href="https://github.com/FRC1610/PedroVisualizer">Source code</a>
+        </li>
+      </ul>
+    </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

@@ -1,19 +1,34 @@
 # How to build paths
 
 This guide walks through building an autonomous route in the
-[27248 Custom Build](https://visualizer.blackwaterrobotics.org), from the start pose to exported
+[Blackwater Build](https://visualizer.blackwaterrobotics.org), from the start pose to exported
 code.
 
 The screenshots come from `pnpm docs:screenshots`, which runs these steps in a browser. The
 overview, curve, collision, grid and playback pictures use team 27248's primary auto
-(`docs/screenshots/Primary-Auto-Path.pp.json`); the steps in between start from a new project. Retake them
+(`docs/screenshots/Primary-Auto-Path.pp.json`), and the overlay picture adds the secondary auto; the steps in between start from a new project. Retake them
 whenever the app changes (see [development.md](development.md#docs-screenshots)).
+
+## The first visit
+
+The first time you open the app, a window lists what each version added and warns that the main
+Pedro Pathing Visualizer drops some of this build's data. Click **I Understand** to start. It shows
+again after each new version, so you see what changed.
+
+![The first-run window, with the changelog and the warning](images/00-welcome.png)
+
+Then a short Introduction opens over the right side of the field. It points out the default path,
+the start point, the end point, control points, how to add a path, and the Export menu, outlining
+each on the screen. Drag its header to move it out of the way. Click **Next** to step through it, or **Skip** or **X** to close it. It opens
+once; **Help** › **Show introduction** brings it back.
+
+![The Introduction's first step, outlining the default path](images/00-introduction.png)
 
 ## The screen
 
 ![The visualizer with a seven-path route open](images/01-screen.png)
 
-- **Layers** (left) lists paths, obstacles, saved locations, overlays and the robot's live pose.
+- **Layers** (left) lists paths, obstacles, saved locations and overlays.
 - **The field** (middle) is where you drag points. The toolbar on its left has the Select, Pen,
   Coordinate and Add path tools. The toolbar on its right has the grid, coordinates, ruler and
   protractor.
@@ -21,7 +36,8 @@ whenever the app changes (see [development.md](development.md#docs-screenshots))
   project.
 - **The playback bar** (bottom) plays the route and shows its time and length.
 - **The top bar** has the File and Export menus, undo and redo, Help and Settings. **Help** (**?**)
-  links to Pedro Pathing's guide to its pathing code and to this guide.
+  reopens the Introduction and links to Pedro Pathing's guide to its pathing code and to this
+  guide.
 
 ![The Help menu](images/01b-help-menu.png)
 
@@ -29,8 +45,13 @@ A new project has one path. Each path starts where the one before it ends.
 
 ## 1. Set the start pose
 
+A new project starts an 18" × 18" robot at X 58.75, Y 9, facing 90°, with one curved path to
+X 9.75, Y 94.75. It clears the walls and the safety margin. Outlines of the robot every 12" along
+the path (onion layers) and an arrow for its heading are on; turn them off in Settings.
+
 Click an empty part of the field to show the project in the inspector. Type the start X and Y, or
-drag the robot on the field. Open **Robot** to set its size and safety margin, and **Motion** to
+drag the robot on the field. Hover over an X or Y box for up and down arrows, or press the arrow keys
+in it, to move the point a quarter inch. Open **Robot** to set its size and safety margin, and **Motion** to
 set its speeds.
 
 ![The project inspector with the start pose](images/02-start.png)
@@ -125,12 +146,13 @@ collisions** for that path or group. The safety margin still applies to every ot
 
 ## 8. Use the grid and coordinates
 
-The grid button cycles through 1", 3", 6" and 12" grids, then off (`G`). The **#** button labels
-the X axis along the bottom wall and the Y axis along the left wall, in inches from the bottom-left
-corner. Labels follow the grid lines and skip some when the grid is too fine to read.
+The field starts with a 6" grid and coordinate labels. The grid button (`G`) steps to 12", then
+off, then 1", 3" and 6" again. Snapping starts off; the magnet button below the grid button snaps
+dragged points to the grid. The **#** button labels the X axis along the bottom wall and the Y
+axis along the left wall, in inches from the bottom-left corner. Labels follow the grid lines and skip some when the grid is too fine to read.
 The ruler (`R`) and protractor measure on the field.
 
-![The 12 inch grid with coordinate labels](images/11-grid.png)
+![The 6 inch grid with coordinate labels](images/11-grid.png)
 
 ## 9. Play it back
 
@@ -138,6 +160,11 @@ Press **Play** or `Space`. Drag along the timeline to scrub, and press `Home` to
 start. The robot moves at the speeds set under **Motion**.
 
 ![Playback partway through the route](images/12-playback.png)
+
+To share the run, use **Export > Export animation as GIF**. It plays the whole route once and
+downloads it as a GIF, like this one of team 27248's primary auto:
+
+![Team 27248's primary auto, exported as a GIF](images/primary-auto.gif)
 
 ## 10. Group and disable paths
 
@@ -160,8 +187,25 @@ of the field, or a GIF of the route.
 
 ![The Export menu](images/14-export.png)
 
+**Export field as image…** saves a PNG of the field with your paths. On fields that come in
+light and dark versions, such as BioBuzz, pick the background first. Fields with only one image,
+such as DECODE, don't show the choice.
+
+![Exporting the field as an image, with a light background](images/15-export-image.png)
+
 Files from this build open in the main Pedro Pathing Visualizer, but it drops the features in
 [changes.md](changes.md) when it saves them.
+
+## 12. Compare autos with overlays
+
+**Overlays** in Layers lists the projects saved in this browser. Tick up to four to show them on the
+field together, each with its own robot, in place of the open project. Playback runs them all at
+once, so you can check that your auto and your partner's stay out of each other's way.
+
+Each overlay gets a number and a color. The same number is drawn on its robot, on the field and in
+an exported GIF. Drag the overlays in the list to change the order.
+
+![The primary and secondary autos as overlays 1 and 2](images/16-overlays.png)
 
 ## Keyboard shortcuts
 

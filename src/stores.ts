@@ -3,12 +3,13 @@ import { writable } from "svelte/store";
 // Math tools stores
 export const showRuler = writable(false);
 export const showProtractor = writable(false);
-export const showGrid = writable(false);
+/** On at 6 in by default. */
+export const showGrid = writable(true);
 /** Coordinate labels along the bottom and left walls. */
-export const showCoordinates = writable(false);
+export const showCoordinates = writable(true);
 export const protractorLockToRobot = writable(true);
 function createGridSizeStore() {
-  const { subscribe, set, update } = writable(12);
+  const { subscribe, set, update } = writable(6);
 
   return {
     subscribe,
@@ -28,7 +29,7 @@ function createGridSizeStore() {
 
 export const gridSize = createGridSizeStore();
 export const currentFilePath = writable<string | null>(null);
-export const snapToGrid = writable(true);
+export const snapToGrid = writable(false);
 
 // Multiple paths visualization stores
 export const activePaths = writable<string[]>([]);

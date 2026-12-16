@@ -1,9 +1,11 @@
-# Pedro Pathing Visualizer - 27248 Custom Build
+# Pedro Pathing Visualizer - Blackwater Build
 
 **App: <https://visualizer.blackwaterrobotics.org>**
 
 Team 27248's build of the [Pedro Pathing](https://pedropathing.com/) Visualizer, a browser editor for
 drawing, simulating and exporting FTC autonomous paths. Desktop browsers only.
+
+![Team 27248's primary auto, played back and exported as a GIF from the app](docs/images/primary-auto.gif)
 
 ## Docs
 

@@ -9,7 +9,6 @@ import { showToast } from "../lib/toast";
 import { HOW_TO_BUILD_PATHS_URL, PEDRO_PATHING_DOCS_URL } from "../version";
 import { currentFilePath } from "../stores";
 import { downloadBlob } from "../utils/download";
-import { exportElementAsPng } from "../utils/exportImage";
 import { PROJECT_EXTENSION, pathStem } from "../utils/filename";
 import { serializeProject } from "../io";
 import type { Dialogs } from "../state/dialogs.svelte";
@@ -79,20 +78,6 @@ export function createActions(deps: ActionDeps): Action[] {
     };
   };
   const drawing = () => editor.tool !== "select";
-
-  async function exportFieldImage() {
-    const { element } = deps.field();
-    if (!element) return;
-    try {
-      const blob = await exportElementAsPng(element, { scale: 2 });
-      const name = pathStem(get(currentFilePath)) || "field";
-      downloadBlob(blob, `${name}_field.png`);
-      showToast("Exported field as image", "success");
-    } catch (error) {
-      console.error("Field image export failed:", error);
-      showToast("Couldn't export the field as an image.", "error");
-    }
-  }
 
   const actions: Action[] = [
     {
@@ -310,6 +295,12 @@ export function createActions(deps: ActionDeps): Action[] {
       run: () => layout.toggle("right"),
     },
     {
+      id: "help.introduction",
+      group: "Help",
+      title: "Show introduction",
+      run: () => (dialogs.introduction = true),
+    },
+    {
       id: "help.pedroPathing",
       group: "Help",
       title: "How to use Pedro Pathing",
@@ -386,8 +377,8 @@ export function createActions(deps: ActionDeps): Action[] {
     {
       id: "export.image",
       group: "Export",
-      title: "Export field as image",
-      run: () => void exportFieldImage(),
+      title: "Export field as image…",
+      run: () => (dialogs.exportImage = true),
     },
     {
       id: "export.gif",
