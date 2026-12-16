@@ -73,6 +73,11 @@ test("how to build paths", async ({ page }) => {
   await page.waitForTimeout(400);
   await shotAround(page, [welcome], "00-welcome");
   await page.getByRole("button", { name: "I Understand" }).click();
+  // Then the Introduction, over the right side of the field.
+  await expect(page.getByText("Your first path")).toBeVisible();
+  await page.waitForTimeout(500);
+  await shot(page, "00-introduction");
+  await page.getByRole("button", { name: "Skip" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.locator("#point-1-0")).toBeVisible();
   // Let the field image finish loading.

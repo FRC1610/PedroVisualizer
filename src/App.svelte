@@ -8,6 +8,7 @@
   import FieldPanel from "./view/FieldPanel.svelte";
   import Inspector from "./view/Inspector.svelte";
   import AppDialogs from "./view/AppDialogs.svelte";
+  import Introduction from "./view/Introduction.svelte";
   import { fieldSchemeOverride } from "./lib/fieldImageExport";
   import { createActions, shortcutsFor, type ActionDeps } from "./view/actions";
   import { installShortcuts } from "./lib/shortcuts";
@@ -183,4 +184,6 @@
       />
     </div>
   </div>
+
+  <Introduction bind:open={dialogs.introduction} {fieldElement} {layout} />
 {/if}

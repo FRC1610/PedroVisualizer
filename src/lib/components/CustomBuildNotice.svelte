@@ -5,6 +5,14 @@
   import { APP_VERSION, BUILD_NAME } from "../../version";
   import { CHANGELOG } from "../../changelog";
   import { acknowledgeNotice, noticeNeeded } from "../../utils/buildNotice";
+  import { onMount } from "svelte";
+
+  interface Props {
+    /** Runs once the window is out of the way: acknowledged, or not needed. */
+    ondone?: () => void;
+  }
+
+  let { ondone }: Props = $props();
 
   const BUTTON_ID = "custom-build-notice-ok";
 
@@ -16,9 +24,14 @@
     if (open) document.getElementById(BUTTON_ID)?.focus();
   });
 
+  onMount(() => {
+    if (!open) ondone?.();
+  });
+
   function acknowledge() {
     acknowledgeNotice(APP_VERSION);
     open = false;
+    ondone?.();
   }
 </script>
 

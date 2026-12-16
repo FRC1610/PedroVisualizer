@@ -16,6 +16,7 @@ doesn't. [how-to-build-paths.md](how-to-build-paths.md) shows how to use each on
 | Tuning import              | Read forward and strafe velocity and braking from Pedro Pathing tuning output or a `Constants` file into Motion.                                                          |
 | Help menu                  | A **?** menu beside Settings links to Pedro Pathing's pathing docs and this build's guide.                                                                                |
 | Image background           | Export field as image can use the light or dark field image, whatever the app's theme.                                                                                    |
+| Introduction               | A six-step tour for first-time users, over the right side of the field. Help › Show introduction reopens it.                                                              |
 | First-run window           | Shows the changelog beside the warning about data the main visualizer drops, and again after each new version.                                                            |
 | Overlay order              | Drag overlays into an order. Each one's number shows in the list and on its robot, on the field and in GIFs.                                                              |
 | Quarter-inch arrows        | Up/down arrows on every X and Y box, and the arrow keys, move a point 0.25 in.                                                                                            |

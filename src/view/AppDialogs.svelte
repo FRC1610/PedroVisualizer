@@ -14,6 +14,7 @@
   import LocationLibraryDialog from "../lib/components/LocationLibraryDialog.svelte";
   import TuningImportDialog from "../lib/components/TuningImportDialog.svelte";
   import CustomBuildNotice from "../lib/components/CustomBuildNotice.svelte";
+  import { introductionNeeded } from "../utils/introduction";
   import DialogHost from "../lib/components/ui/DialogHost.svelte";
   import ToastHost from "../lib/components/ui/ToastHost.svelte";
   import CommandPalette from "./CommandPalette.svelte";
@@ -85,7 +86,12 @@
 <LocationLibraryDialog />
 <TuningImportDialog />
 
-<CustomBuildNotice />
+<!-- First-time users get the Introduction once this window is closed. -->
+<CustomBuildNotice
+  ondone={() => {
+    if (introductionNeeded()) dialogs.introduction = true;
+  }}
+/>
 
 <!-- Last, so a confirmation opened from another dialog draws on top of it. -->
 <DialogHost />

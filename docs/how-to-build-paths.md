@@ -17,6 +17,13 @@ again after each new version, so you see what changed.
 
 ![The first-run window, with the changelog and the warning](images/00-welcome.png)
 
+Then a short Introduction opens over the right side of the field. It points out the default path,
+the start point, the end point, control points, how to add a path, and the Export menu, outlining
+each on the screen. Click **Next** to step through it, or **Skip** or **X** to close it. It opens
+once; **Help** › **Show introduction** brings it back.
+
+![The Introduction's first step, outlining the default path](images/00-introduction.png)
+
 ## The screen
 
 ![The visualizer with a seven-path route open](images/01-screen.png)
@@ -29,7 +36,8 @@ again after each new version, so you see what changed.
   project.
 - **The playback bar** (bottom) plays the route and shows its time and length.
 - **The top bar** has the File and Export menus, undo and redo, Help and Settings. **Help** (**?**)
-  links to Pedro Pathing's guide to its pathing code and to this guide.
+  reopens the Introduction and links to Pedro Pathing's guide to its pathing code and to this
+  guide.
 
 ![The Help menu](images/01b-help-menu.png)
 

@@ -9,6 +9,7 @@ Each release is a `## version (YYYY-MM-DD)` heading followed by `-` bullets. Oth
 ## 27248.2026.4 (2026-12-16)
 
 - This window, with a changelog. It shows again after each new version.
+- A short Introduction for first-time users. Help › Show introduction opens it again.
 - Renamed to the Blackwater Build. Versions still start with 27248.
 - Export field as image can use the light or dark BioBuzz field.
 - Link previews and search engine details for the site.

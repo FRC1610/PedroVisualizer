@@ -47,11 +47,13 @@
       "export.gif",
     ),
   );
-  let helpEntries = $derived(
-    items("help.pedroPathing", "help.buildPaths").map((entry) =>
+  let helpEntries = $derived([
+    ...items("help.introduction", "separator"),
+    // The rest open in a new tab.
+    ...items("help.pedroPathing", "help.buildPaths").map((entry) =>
       entry === "separator" ? entry : { ...entry, hint: "↗" },
     ),
-  );
+  ]);
   let undo = $derived(menuItem(action("edit.undo")));
   let redo = $derived(menuItem(action("edit.redo")));
 </script>

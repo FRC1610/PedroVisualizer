@@ -295,6 +295,12 @@ export function createActions(deps: ActionDeps): Action[] {
       run: () => layout.toggle("right"),
     },
     {
+      id: "help.introduction",
+      group: "Help",
+      title: "Show introduction",
+      run: () => (dialogs.introduction = true),
+    },
+    {
       id: "help.pedroPathing",
       group: "Help",
       title: "How to use Pedro Pathing",
