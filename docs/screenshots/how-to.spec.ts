@@ -77,6 +77,16 @@ test("how to build paths", async ({ page }) => {
   await page.waitForTimeout(300);
   await shot(page, "01-screen");
 
+  // The link preview image (og:image in index.html): the same route at 1200×630.
+  await page.setViewportSize({ width: 1200, height: 630 });
+  await page.waitForTimeout(500);
+  await page.screenshot({
+    path: "public/og-image.png",
+    animations: "disabled",
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.waitForTimeout(300);
+
   // The Help menu, beside Settings.
   await page.getByRole("button", { name: "Help" }).click();
   await expect(page.getByRole("menu")).toBeVisible();
@@ -216,6 +226,17 @@ test("how to build paths", async ({ page }) => {
   await openProject(page, PRIMARY);
   await page.keyboard.press("Escape");
 
+  // An animation of the whole route, made with Export > Export animation as GIF.
+  // The GIF's size follows the field's, so a shorter window keeps the file small.
+  await page.setViewportSize({ width: 1440, height: 640 });
+  await page.waitForTimeout(300);
+  await page.getByRole("button", { name: "Export" }).click();
+  const download = page.waitForEvent("download", { timeout: 120_000 });
+  await page.getByRole("menuitem", { name: /Export animation as GIF/ }).click();
+  await (await download).saveAs(`${IMAGES}/primary-auto.gif`);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.waitForTimeout(300);
+
   // 9. Grid and coordinates.
   await page.getByRole("button", { name: "Grid (G)" }).click();
   await page
@@ -259,4 +280,24 @@ test("how to build paths", async ({ page }) => {
     [page.getByRole("button", { name: "Export" }), page.getByRole("menu")],
     "14-export",
   );
+
+  // Export field as image: pick a light or dark background.
+  await page.getByRole("menuitem", { name: /Export field as image/ }).click();
+  const imageDialog = page.getByRole("dialog");
+  await imageDialog.getByText("Light", { exact: true }).click();
+  await page.waitForTimeout(400);
+  await shotAround(
+    page,
+    [imageDialog.locator("> *").first()],
+    "15-export-image",
+  );
+  await imageDialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(imageDialog).toHaveCount(0);
+
+  // Escape closes it too.
+  await page.getByRole("button", { name: "Export" }).click();
+  await page.getByRole("menuitem", { name: /Export field as image/ }).click();
+  await expect(imageDialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(imageDialog).toHaveCount(0);
 });

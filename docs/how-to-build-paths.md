@@ -139,6 +139,11 @@ start. The robot moves at the speeds set under **Motion**.
 
 ![Playback partway through the route](images/12-playback.png)
 
+To share the run, use **Export > Export animation as GIF**. It plays the whole route once and
+downloads it as a GIF, like this one of team 27248's primary auto:
+
+![Team 27248's primary auto, exported as a GIF](images/primary-auto.gif)
+
 ## 10. Group and disable paths
 
 - Select several paths in Layers (`Ctrl`-click or `Shift`-click) and press `Ctrl+G` to group them.
@@ -159,6 +164,12 @@ saved locations from a `.locations.json` or project file.
 of the field, or a GIF of the route.
 
 ![The Export menu](images/14-export.png)
+
+**Export field as image…** saves a PNG of the field with your paths. On fields that come in
+light and dark versions, such as BioBuzz, pick the background first. Fields with only one image,
+such as DECODE, don't show the choice.
+
+![Exporting the field as an image, with a light background](images/15-export-image.png)
 
 Files from this build open in the main Pedro Pathing Visualizer, but it drops the features in
 [changes.md](changes.md) when it saves them.
