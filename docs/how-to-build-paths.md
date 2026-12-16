@@ -21,7 +21,7 @@ again after each new version, so you see what changed.
 
 ![The visualizer with a seven-path route open](images/01-screen.png)
 
-- **Layers** (left) lists paths, obstacles, saved locations, overlays and the robot's live pose.
+- **Layers** (left) lists paths, obstacles, saved locations and overlays.
 - **The field** (middle) is where you drag points. The toolbar on its left has the Select, Pen,
   Coordinate and Add path tools. The toolbar on its right has the grid, coordinates, ruler and
   protractor.
@@ -37,8 +37,13 @@ A new project has one path. Each path starts where the one before it ends.
 
 ## 1. Set the start pose
 
+A new project starts an 18" × 18" robot at X 58.75, Y 9, facing 90°, with one curved path to
+X 9.75, Y 94.75. It clears the walls and the safety margin. Outlines of the robot every 12" along
+the path (onion layers) and an arrow for its heading are on; turn them off in Settings.
+
 Click an empty part of the field to show the project in the inspector. Type the start X and Y, or
-drag the robot on the field. Open **Robot** to set its size and safety margin, and **Motion** to
+drag the robot on the field. Hover over an X or Y box for up and down arrows, or press the arrow keys
+in it, to move the point a quarter inch. Open **Robot** to set its size and safety margin, and **Motion** to
 set its speeds.
 
 ![The project inspector with the start pose](images/02-start.png)
@@ -133,12 +138,13 @@ collisions** for that path or group. The safety margin still applies to every ot
 
 ## 8. Use the grid and coordinates
 
-The grid button cycles through 1", 3", 6" and 12" grids, then off (`G`). The **#** button labels
-the X axis along the bottom wall and the Y axis along the left wall, in inches from the bottom-left
-corner. Labels follow the grid lines and skip some when the grid is too fine to read.
+The field starts with a 6" grid and coordinate labels. The grid button (`G`) steps to 12", then
+off, then 1", 3" and 6" again. Snapping starts off; the magnet button below the grid button snaps
+dragged points to the grid. The **#** button labels the X axis along the bottom wall and the Y
+axis along the left wall, in inches from the bottom-left corner. Labels follow the grid lines and skip some when the grid is too fine to read.
 The ruler (`R`) and protractor measure on the field.
 
-![The 12 inch grid with coordinate labels](images/11-grid.png)
+![The 6 inch grid with coordinate labels](images/11-grid.png)
 
 ## 9. Play it back
 

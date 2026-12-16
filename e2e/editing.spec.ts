@@ -72,14 +72,14 @@ test("dragging a point moves it, and undo and redo restore it", async ({
   page,
 }) => {
   await openApp(page);
-  await expectSelectedPoint(page, "56.0, 36.0");
+  await expectSelectedPoint(page, "9.8, 94.8");
 
   await drag(page, ENDPOINT, 120, 0);
   const moved = await selectedPoint(page);
-  expect(moved).not.toBe("56.0, 36.0");
+  expect(moved).not.toBe("9.8, 94.8");
 
   await undo(page);
-  await expectSelectedPoint(page, "56.0, 36.0");
+  await expectSelectedPoint(page, "9.8, 94.8");
   await redo(page);
   await expectSelectedPoint(page, moved);
 });
@@ -93,7 +93,7 @@ test("one drag is one undo step", async ({ page }) => {
   await undo(page);
   await expectSelectedPoint(page, afterFirst);
   await undo(page);
-  await expectSelectedPoint(page, "56.0, 36.0");
+  await expectSelectedPoint(page, "9.8, 94.8");
 });
 
 test("adding a path is undoable", async ({ page }) => {
@@ -112,10 +112,10 @@ test("typing a coordinate moves the point in one undo step", async ({
 }) => {
   await openApp(page);
   await page.getByLabel("End X", { exact: true }).fill("100");
-  await expectSelectedPoint(page, "100.0, 36.0");
+  await expectSelectedPoint(page, "100.0, 94.8");
 
   await undo(page);
-  await expectSelectedPoint(page, "56.0, 36.0");
+  await expectSelectedPoint(page, "9.8, 94.8");
 });
 
 test("the session survives a reload", async ({ page }) => {
@@ -163,7 +163,7 @@ test("duplicate mirrored opens a mirrored copy", async ({ page }) => {
   ).toBeVisible();
   // The field is 141.5" wide, so x = 56 lands on 85.5.
   await page.locator(ENDPOINT).click();
-  await expectSelectedPoint(page, "85.5, 36.0");
+  await expectSelectedPoint(page, "131.8, 94.8");
 });
 
 test("the context menu adds a control point", async ({ page }) => {

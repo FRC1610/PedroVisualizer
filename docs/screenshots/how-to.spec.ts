@@ -149,8 +149,9 @@ test("how to build paths", async ({ page }) => {
   // 3. Add a path; it starts where the last one ends.
   await page.getByRole("button", { name: "Add path (W)" }).click();
   await expect(page.locator("#point-2-0")).toBeVisible();
-  await inspector.getByLabel("End X", { exact: true }).fill("90");
-  await inspector.getByLabel("End Y", { exact: true }).fill("40");
+  // Up the left side from the default path's end, clear of the HIVE.
+  await inspector.getByLabel("End X", { exact: true }).fill("34.75");
+  await inspector.getByLabel("End Y", { exact: true }).fill("118.75");
   await inspector.getByLabel("End Y", { exact: true }).press("Tab");
   await shot(page, "03-add-path");
 
@@ -244,18 +245,13 @@ test("how to build paths", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.waitForTimeout(300);
 
-  // 9. Grid and coordinates.
-  await page.getByRole("button", { name: "Grid (G)" }).click();
-  await page
-    .getByRole("button", { name: 'Grid: 1" (G for the next size)' })
-    .click();
-  await page
-    .getByRole("button", { name: 'Grid: 3" (G for the next size)' })
-    .click();
-  await page
-    .getByRole("button", { name: 'Grid: 6" (G for the next size)' })
-    .click();
-  await page.getByRole("button", { name: "Show coordinates" }).click();
+  // 9. Grid and coordinates: both on from the start, at 6".
+  await expect(
+    page.getByRole("button", { name: 'Grid: 6" (G for the next size)' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Hide coordinates" }),
+  ).toBeVisible();
   await page.waitForTimeout(200);
   await shotAround(
     page,

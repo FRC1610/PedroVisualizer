@@ -13,6 +13,11 @@ Each release is a `## version (YYYY-MM-DD)` heading followed by `-` bullets. Oth
 - Export field as image can use the light or dark BioBuzz field.
 - Link previews and search engine details for the site.
 - Drag overlays into an order. Each robot shows its overlay's number.
+- Up/down arrows on every X and Y box move a point a quarter inch.
+- Removed the read-only Robot pose from the Layers panel.
+- The field starts with a 6" grid and coordinate labels on, and snapping off.
+- New projects start an 18" × 18" robot at (58.75, 9) with a curved path to (9.75, 94.75).
+- Onion layers every 12" and the heading arrow are on by default.
 
 ## 27248.2026.3 (2026-12-15)
 

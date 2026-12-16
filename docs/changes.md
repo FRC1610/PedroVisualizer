@@ -18,6 +18,7 @@ doesn't. [how-to-build-paths.md](how-to-build-paths.md) shows how to use each on
 | Image background           | Export field as image can use the light or dark field image, whatever the app's theme.                                                                                    |
 | First-run window           | Shows the changelog beside the warning about data the main visualizer drops, and again after each new version.                                                            |
 | Overlay order              | Drag overlays into an order. Each one's number shows in the list and on its robot, on the field and in GIFs.                                                              |
+| Quarter-inch arrows        | Up/down arrows on every X and Y box, and the arrow keys, move a point 0.25 in.                                                                                            |
 | Tooltips                   | The disable, delete, lock and save location buttons explain what they do.                                                                                                 |
 
 ## Files
