@@ -47,7 +47,7 @@ const firstPathId = (project: ProjectStore) =>
 export const INTRO_STEPS: IntroStep[] = [
   {
     title: "Your first path",
-    body: "Every new project starts with one path, from the robot's starting spot to an end point on the left side of the field. Each path you add starts where the last one ends.",
+    body: "Every new project starts with a path that begins centered on the tipped up red Hive and ends in the Loading Zone. Each additional path you add starts where the previous path ends.",
     prepare: (editor, project) => {
       const id = firstPathId(project);
       if (id) editor.select([id]);
@@ -62,7 +62,7 @@ export const INTRO_STEPS: IntroStep[] = [
   },
   {
     title: "Set the end point",
-    body: "Drag the end point, or type its X and Y. Hover over a box for arrows that move it a quarter inch.",
+    body: "Drag the end point to move it, or type in an X/Y position. Shift+click and drag to move a point in a straight line.",
     prepare: (editor, project) => {
       const id = firstPathId(project);
       if (id) editor.selectPoint(id, 0);
@@ -70,8 +70,8 @@ export const INTRO_STEPS: IntroStep[] = [
     targets: [all("#point-1-0"), coordinateBoxes("End")],
   },
   {
-    title: "Bend it with a control point",
-    body: "A control point pulls the path into a curve. Drag it, or type its X and Y. Click + Control point to add another; a path without one is straight.",
+    title: "Bend the path with a control point",
+    body: "A control point pulls the path into a curve. Drag it, or type its X and Y. Click + Control point to add another.",
     prepare: (editor, project) => {
       const id = firstPathId(project);
       if (id) editor.selectPoint(id, 1);
@@ -84,7 +84,7 @@ export const INTRO_STEPS: IntroStep[] = [
   },
   {
     title: "Add another path",
-    body: "Click + in the toolbar or in Layers, press W, or double-click the field. The new path starts at the last end point.",
+    body: "Click + or double click the field to add a new path. The new path starts at the previous end point.",
     targets: [buttonNamed("Add path (W)"), buttonNamed("Add path")],
   },
   {

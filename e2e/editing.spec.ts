@@ -79,6 +79,13 @@ test("the Introduction steps through, and Help opens it again", async ({
   await expect(intro).toContainText("1 of 6");
   await expect(intro).toContainText("Your first path");
 
+  // The header drags the card; its buttons still click.
+  const before = (await intro.boundingBox())!;
+  await drag(page, '[data-testid="introduction-handle"]', -200, 150);
+  const after = (await intro.boundingBox())!;
+  expect(after.x).toBeCloseTo(before.x - 200, 0);
+  expect(after.y).toBeCloseTo(before.y + 150, 0);
+
   // Each step selects what it points at, so the inspector shows it.
   await intro.getByRole("button", { name: "Next" }).click();
   await expect(intro).toContainText("Change the starting point");

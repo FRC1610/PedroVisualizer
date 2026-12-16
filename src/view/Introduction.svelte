@@ -40,11 +40,16 @@
   type Box = { left: number; top: number; width: number; height: number };
   let rings = $state<Box[]>([]);
   let card = $state<{ left: number; top: number } | null>(null);
+  /** How far the user has dragged the card from its spot over the field. */
+  let offset = $state({ x: 0, y: 0 });
+  let cardElement = $state<HTMLDivElement>();
+  let drag: { pointerId: number; x: number; y: number } | null = null;
 
   // Each time it opens, start over with both panels showing.
   $effect(() => {
     if (!open) return;
     index = 0;
+    offset = { x: 0, y: 0 };
     layout.show("left");
     layout.show("right");
   });
@@ -105,6 +110,44 @@
     return () => cancelAnimationFrame(frame);
   });
 
+  /** Where the card is drawn: its spot over the field, plus the drag, kept in the window. */
+  let shown = $derived.by(() => {
+    if (!card) return null;
+    const height = cardElement?.offsetHeight ?? 0;
+    return {
+      left: Math.min(
+        Math.max(0, card.left + offset.x),
+        window.innerWidth - CARD_WIDTH,
+      ),
+      top: Math.min(
+        Math.max(0, card.top + offset.y),
+        window.innerHeight - height,
+      ),
+    };
+  });
+
+  function startDrag(event: PointerEvent) {
+    // Buttons in the header still click.
+    if (event.button !== 0 || (event.target as Element).closest("button"))
+      return;
+    event.preventDefault();
+    drag = {
+      pointerId: event.pointerId,
+      x: event.clientX - offset.x,
+      y: event.clientY - offset.y,
+    };
+    (event.currentTarget as Element).setPointerCapture(event.pointerId);
+  }
+
+  function moveDrag(event: PointerEvent) {
+    if (drag?.pointerId !== event.pointerId) return;
+    offset = { x: event.clientX - drag.x, y: event.clientY - drag.y };
+  }
+
+  function endDrag(event: PointerEvent) {
+    if (drag?.pointerId === event.pointerId) drag = null;
+  }
+
   function close() {
     markIntroductionSeen();
     open = false;
@@ -122,7 +165,7 @@
   }}
 />
 
-{#if open && card}
+{#if open && shown}
   {#each rings as ring, i (i)}
     <div
       aria-hidden="true"
@@ -136,12 +179,23 @@
       surfaceClass,
       "fixed z-1600 flex flex-col gap-3 bg-surface/95 p-4 shadow-xl",
     ]}
-    style={`left: ${card.left}px; top: ${card.top}px; width: ${CARD_WIDTH}px;`}
+    bind:this={cardElement}
+    style={`left: ${shown.left}px; top: ${shown.top}px; width: ${CARD_WIDTH}px;`}
     role="dialog"
     aria-modal="false"
     aria-labelledby="introduction-title"
   >
-    <div class="flex items-start justify-between gap-2">
+    <!-- The header is the handle for moving the card off what it covers.
+         Mouse-only by design: the card never needs moving to be used. -->
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div
+      class="-m-2 flex cursor-move touch-none items-start justify-between gap-2 rounded-lg p-2 select-none"
+      data-testid="introduction-handle"
+      onpointerdown={startDrag}
+      onpointermove={moveDrag}
+      onpointerup={endDrag}
+      onpointercancel={endDrag}
+    >
       <div class="flex flex-col gap-0.5">
         <span class="text-[11px] font-medium tracking-wide text-body uppercase">
           Introduction · {index + 1} of {INTRO_STEPS.length}

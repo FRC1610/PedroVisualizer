@@ -19,7 +19,7 @@ again after each new version, so you see what changed.
 
 Then a short Introduction opens over the right side of the field. It points out the default path,
 the start point, the end point, control points, how to add a path, and the Export menu, outlining
-each on the screen. Click **Next** to step through it, or **Skip** or **X** to close it. It opens
+each on the screen. Drag its header to move it out of the way. Click **Next** to step through it, or **Skip** or **X** to close it. It opens
 once; **Help** › **Show introduction** brings it back.
 
 ![The Introduction's first step, outlining the default path](images/00-introduction.png)
