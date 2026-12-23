@@ -12,13 +12,9 @@
   } from "@lucide/svelte";
   import type { AtomicPath, BasePoint, Path, Settings } from "../../types";
   import { FIELD_SIZE } from "../../config";
-  import {
-    addSavedLocation,
-    updatePathById,
-    updatePoint,
-  } from "../../model/commands";
-  import { makeLocationId } from "../../utils/ids";
-  import { promptDialog } from "../../lib/dialog";
+  import { updatePathById, updatePoint } from "../../model/commands";
+  import { saveLocationAs } from "../../lib/saveLocation";
+  import { endLocationName, findLocationAt } from "../../utils/savedLocations";
   import { showToast } from "../../lib/toast";
   import {
     atomicSegments,
@@ -124,39 +120,18 @@
   let savedLocations = $derived(project.doc.savedLocations);
   let endLocked = $derived(Boolean(line.locked || line.endPoint.locked));
   /** The saved location the end point sits on, if any. */
-  let endMatch = $derived(findLocationAt(line.endPoint));
-
-  function findLocationAt(point: BasePoint) {
-    // Inputs show two decimals, so closer than that reads as the same place.
-    return savedLocations.find(
-      (location) =>
-        Math.abs(location.x - point.x) < 0.005 &&
-        Math.abs(location.y - point.y) < 0.005,
-    );
-  }
+  let endMatch = $derived(findLocationAt(savedLocations, line.endPoint));
 
   async function saveEndLocation() {
     if (endMatch) {
       showToast(`Already saved as "${endMatch.name}"`);
       return;
     }
-    const { x, y } = line.endPoint;
-    const names = new Set(savedLocations.map((location) => location.name));
-    const name = await promptDialog({
-      title: "Save location",
-      message: `Save (${x.toFixed(2)}, ${y.toFixed(2)}) to reuse as the end of other paths.`,
-      value: `${line.name || `Path ${number}`} end`,
-      confirmLabel: "Save",
-      validate: (value) =>
-        !value.trim()
-          ? "Enter a name."
-          : names.has(value.trim())
-            ? "A saved location already has this name."
-            : null,
-    });
-    if (!name) return;
-    project.apply(addSavedLocation({ id: makeLocationId(), name, x, y }));
-    showToast(`Saved "${name}"`, "success");
+    await saveLocationAs(
+      project,
+      line.endPoint,
+      endLocationName(line.name, number),
+    );
   }
 
   function useSavedLocation(id: string) {

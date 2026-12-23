@@ -1,6 +1,8 @@
 # Gives every pull request into main the next version: main's version with its
-# last number one higher (27248.2026.2 -> 27248.2026.3). scripts/bump-version.ts
-# does the arithmetic and leaves a branch that is already ahead alone.
+# third number one higher (27248.2026.2 -> 27248.2026.3). A pull request set by
+# hand to a four-part version is a minor update and steps the fourth number
+# instead (27248.2026.3 -> 27248.2026.3.1). scripts/bump-version.ts does the
+# arithmetic and leaves a branch that is already ahead alone.
 #
 # - When a PR is opened, reopened or pushed to, its branch is bumped if needed.
 # - When main moves (a PR merged), every open PR is checked again, so two PRs

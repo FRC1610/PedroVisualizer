@@ -15,6 +15,27 @@ drawing, simulating and exporting FTC autonomous paths. Desktop browsers only.
 - [Development](docs/development.md): setup, scripts, project layout, syncing and deployment
 - [Contributing](CONTRIBUTING.md): how to propose a change, and the rules for AI tools
 
+## Keyboard shortcuts
+
+`Mod` is ⌘ on macOS and Ctrl elsewhere.
+
+| Action                         | Keys                              |
+| ------------------------------ | --------------------------------- |
+| Command palette                | `Mod+K`                           |
+| Open / Save / Save as file     | `Mod+O` / `Mod+S` / `Mod+Shift+S` |
+| Undo / Redo                    | `Mod+Z` / `Mod+Shift+Z`, `Ctrl+Y` |
+| Add path                       | `W`                               |
+| Add / remove control point     | `A` / `S`                         |
+| Delete selected point          | `Delete`, `Backspace`             |
+| Group / ungroup paths          | `Mod+G` / `Mod+Shift+G`           |
+| Pen tool / coordinate picker   | `P` / `C`                         |
+| Play / pause                   | `Space`, `K`                      |
+| Back to start                  | `Home`                            |
+| Cycle grid size / ruler        | `G` / `R`                         |
+| Line a point up while dragging | `Shift`                           |
+| Toggle layers / inspector      | `Mod+[` / `Mod+]`                 |
+| Settings                       | `Mod+,`                           |
+
 ## Credits and license
 
 Forked from [Pedro-Pathing/Visualizer](https://github.com/Pedro-Pathing/Visualizer), which includes

@@ -7,6 +7,8 @@ export const showProtractor = writable(false);
 export const showGrid = writable(true);
 /** Coordinate labels along the bottom and left walls. */
 export const showCoordinates = writable(true);
+/** The coordinates beside each path's end point. */
+export const showEndPoints = writable(false);
 export const protractorLockToRobot = writable(true);
 function createGridSizeStore() {
   const { subscribe, set, update } = writable(6);

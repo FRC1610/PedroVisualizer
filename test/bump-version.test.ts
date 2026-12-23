@@ -28,6 +28,36 @@ describe("nextVersion", () => {
 
   it("refuses something that isn't a version", () => {
     expect(() => nextVersion("abc", "27248.2026.2")).toThrow();
+    expect(() => nextVersion("27248.2026", "27248.2026.2")).toThrow();
+    expect(() => nextVersion("27248.2026.2.1.1", "27248.2026.2")).toThrow();
+  });
+});
+
+describe("minor updates", () => {
+  it("are already ahead of the release they follow", () => {
+    expect(nextVersion("27248.2026.4.1", "27248.2026.4")).toBeNull();
+    expect(compareVersions("27248.2026.4.1", "27248.2026.4")).toBeGreaterThan(
+      0,
+    );
+    expect(compareVersions("27248.2026.4.9", "27248.2026.5")).toBeLessThan(0);
+  });
+
+  it("step the fourth number when main has moved", () => {
+    // Another minor update merged as .4.1 while this one also had .4.1.
+    expect(nextVersion("27248.2026.4.1", "27248.2026.4.1")).toBe(
+      "27248.2026.4.2",
+    );
+    // A release merged first: this one follows it.
+    expect(nextVersion("27248.2026.4.1", "27248.2026.5")).toBe(
+      "27248.2026.5.1",
+    );
+  });
+
+  it("are left behind by the next release", () => {
+    expect(nextVersion("27248.2026.4", "27248.2026.4.1")).toBe("27248.2026.5");
+    expect(nextVersion("27248.2026.4.1", "27248.2026.4.2")).toBe(
+      "27248.2026.4.3",
+    );
   });
 });
 

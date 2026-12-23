@@ -6,6 +6,7 @@
     Lock,
     LockOpen,
     Magnet,
+    MapPin,
     Ruler,
   } from "@lucide/svelte";
   import IconButton from "../lib/components/ui/IconButton.svelte";
@@ -14,6 +15,7 @@
     gridSize,
     protractorLockToRobot,
     showCoordinates,
+    showEndPoints,
     showGrid,
     showProtractor,
     showRuler,
@@ -22,6 +24,7 @@
   import {
     cycleGrid,
     toggleCoordinates,
+    toggleEndPoints,
     toggleProtractor,
     toggleProtractorLock,
     toggleRuler,
@@ -65,6 +68,16 @@
     onclick={toggleCoordinates}
   >
     <Hash />
+  </IconButton>
+  <IconButton
+    label={$showEndPoints
+      ? "Hide end point coordinates"
+      : "Show end point coordinates"}
+    tooltip={`${$showEndPoints ? "Hide" : "Show"} end point coordinates\nLabels where each path ends. Hover a label to save, rename or unsave that location.`}
+    active={$showEndPoints}
+    onclick={toggleEndPoints}
+  >
+    <MapPin />
   </IconButton>
   <IconButton label="Ruler (R)" active={$showRuler} onclick={toggleRuler}>
     <Ruler />

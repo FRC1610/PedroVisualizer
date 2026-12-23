@@ -6,6 +6,14 @@ shows this file.
 Add a section for each pull request into `main`, under the version it will get (one past `main`'s).
 Each release is a `## version (YYYY-MM-DD)` heading followed by `-` bullets. Other text is ignored.
 
+## 27248.2026.5 (2026-12-23)
+
+- A pin button on the field shows the coordinates of each path's end point. Hover one to save,
+  rename or unsave that location.
+- The keyboard shortcuts moved from the how-to guide to the README.
+- Removed the first visit section from the how-to guide.
+- Small updates can add a fourth number to the version, like 27248.2026.5.1.
+
 ## 27248.2026.4 (2026-12-16)
 
 - This window, with a changelog. It shows again after each new version.

@@ -67,16 +67,8 @@ test("how to build paths", async ({ page }) => {
   const layers = page.getByRole("complementary", { name: "Layers" });
 
   await page.goto("/");
-  // The first-run window: the changelog and the warning.
-  const welcome = page.getByRole("dialog");
-  await expect(welcome.getByText("What's new")).toBeVisible();
-  await page.waitForTimeout(400);
-  await shotAround(page, [welcome], "00-welcome");
+  // Close the first-run window and the Introduction a new browser shows.
   await page.getByRole("button", { name: "I Understand" }).click();
-  // Then the Introduction, over the right side of the field.
-  await expect(page.getByText("Your first path")).toBeVisible();
-  await page.waitForTimeout(500);
-  await shot(page, "00-introduction");
   await page.getByRole("button", { name: "Skip" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.locator("#point-1-0")).toBeVisible();
@@ -263,6 +255,30 @@ test("how to build paths", async ({ page }) => {
     [field, page.getByRole("toolbar", { name: "Field view" })],
     "11-grid",
   );
+
+  // End point coordinates, hovering one saved from its label.
+  await page
+    .getByRole("button", { name: "Show end point coordinates" })
+    .click();
+  const saved = page.getByRole("group", { name: "End point (118, 94.75)" });
+  await saved.hover();
+  await saved.getByRole("button", { name: "Save location" }).click();
+  const naming = page.getByRole("dialog");
+  await naming.getByRole("textbox").fill("Flower 1 Staging");
+  await naming.getByRole("button", { name: "Save" }).click();
+  await expect(naming).toHaveCount(0);
+  await expect(page.getByText(/^Saved "/)).toHaveCount(0, { timeout: 10_000 });
+  await saved.hover();
+  await page.waitForTimeout(200);
+  await shotAround(
+    page,
+    [field, page.getByRole("toolbar", { name: "Field view" })],
+    "07b-end-points",
+  );
+  await page
+    .getByRole("button", { name: "Hide end point coordinates" })
+    .click();
+  await page.keyboard.press("ControlOrMeta+z");
 
   // 10. Play it back.
   await page.keyboard.press("Home");
