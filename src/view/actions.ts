@@ -23,6 +23,7 @@ import type { ProjectStore } from "../state/project.svelte";
 import { fieldMapSource } from "./fieldMap";
 import {
   cycleGrid,
+  toggleEndPoints,
   toggleProtractor,
   toggleRuler,
   toggleSnap,
@@ -266,6 +267,12 @@ export function createActions(deps: ActionDeps): Action[] {
       group: "View",
       title: "Toggle snap to grid",
       run: toggleSnap,
+    },
+    {
+      id: "view.endPoints",
+      group: "View",
+      title: "Toggle end point coordinates",
+      run: toggleEndPoints,
     },
     {
       id: "view.ruler",

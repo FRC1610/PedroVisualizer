@@ -100,7 +100,12 @@ Fix any conflicts, run the checks and tests, and open a pull request into `main`
 ## Versions
 
 The app's version is `version` in `package.json`, shown in Settings and the Layers panel. It looks
-like `27248.2026.3`, and each pull request into `main` raises the last number by one.
+like `27248.2026.3`: team, year and release. Each pull request into `main` raises the release
+number by one.
+
+A minor update, such as a docs-only change, adds a fourth number instead: `27248.2026.3.1`, then
+`27248.2026.3.2`. Mark a pull request as minor by setting its version in `package.json` to main's
+version with `.1` on the end. The next release drops the fourth number (`27248.2026.4`).
 
 `.github/workflows/version-bump.yml` does this. When a pull request is opened or pushed to, it sets
 the branch's version one past `main`'s, if it isn't already ahead, and commits that as "Bump version

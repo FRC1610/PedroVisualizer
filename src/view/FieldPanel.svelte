@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { BasePoint, Settings } from "../types";
   import { FIELD_SIZE, LINE_WIDTH, type ColorScheme } from "../config/defaults";
-  import { gridSize, showGrid, snapToGrid } from "../stores";
+  import { gridSize, showEndPoints, showGrid, snapToGrid } from "../stores";
   import {
     alignWith,
     pointAt,
@@ -40,6 +40,7 @@
     GHOST_COLOR,
     PEN_PREVIEW_COLOR,
   } from "./scene/colors";
+  import EndPointLabels from "./EndPointLabels.svelte";
   import ToolRail from "./ToolRail.svelte";
   import FieldViewToggles from "./FieldViewToggles.svelte";
   import PlaybackBar from "./PlaybackBar.svelte";
@@ -656,6 +657,18 @@
           {/if}
         </g>
       </svg>
+
+      {#if $showEndPoints}
+        <EndPointLabels
+          routes={overlays.active
+            ? overlays.items.map((overlay) => overlay.doc)
+            : [doc]}
+          {x}
+          {y}
+          {pixels}
+          interactive={editor.tool === "select" && !drag}
+        />
+      {/if}
 
       {#if !assetsReady}
         <FieldLoadingOverlay />

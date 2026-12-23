@@ -221,3 +221,42 @@ test("the context menu adds a control point", async ({ page }) => {
   await page.getByRole("menuitem", { name: "Add control point here" }).click();
   await expect(page.getByLabel("CP1 X", { exact: true })).toBeVisible();
 });
+
+test("end point labels save, rename and unsave a location", async ({
+  page,
+}) => {
+  await openApp(page);
+  const label = page.getByRole("group", { name: "End point (9.75, 94.75)" });
+  await expect(label).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Show end point coordinates" })
+    .click();
+  await expect(label).toHaveText(/^\s*\(9\.75, 94\.75\)/);
+  const save = label.getByRole("button", { name: "Save location" });
+  await expect(save).toBeHidden();
+
+  await label.hover();
+  await save.click();
+  await page.getByRole("dialog").getByRole("textbox").fill("Loading");
+  await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  await label.hover();
+  await label.getByRole("button", { name: 'Rename "Loading"' }).click();
+  await page.getByRole("dialog").getByRole("textbox").fill("Zone");
+  await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  await label.hover();
+  await label.getByRole("button", { name: 'Unsave "Zone"' }).click();
+  await label.hover();
+  await expect(save).toBeVisible();
+
+  // The end point still drags with its label showing.
+  await drag(page, ENDPOINT, 60, 0);
+  await expect(label).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Hide end point coordinates" })
+    .click();
+  await expect(page.getByRole("group", { name: /^End point/ })).toHaveCount(0);
+});

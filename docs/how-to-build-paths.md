@@ -9,21 +9,6 @@ overview, curve, collision, grid and playback pictures use team 27248's primary 
 (`docs/screenshots/Primary-Auto-Path.pp.json`), and the overlay picture adds the secondary auto; the steps in between start from a new project. Retake them
 whenever the app changes (see [development.md](development.md#docs-screenshots)).
 
-## The first visit
-
-The first time you open the app, a window lists what each version added and warns that the main
-Pedro Pathing Visualizer drops some of this build's data. Click **I Understand** to start. It shows
-again after each new version, so you see what changed.
-
-![The first-run window, with the changelog and the warning](images/00-welcome.png)
-
-Then a short Introduction opens over the right side of the field. It points out the default path,
-the start point, the end point, control points, how to add a path, and the Export menu, outlining
-each on the screen. Drag its header to move it out of the way. Click **Next** to step through it, or **Skip** or **X** to close it. It opens
-once; **Help** › **Show introduction** brings it back.
-
-![The Introduction's first step, outlining the default path](images/00-introduction.png)
-
 ## The screen
 
 ![The visualizer with a seven-path route open](images/01-screen.png)
@@ -120,6 +105,12 @@ from the **End at a saved location** dropdown.
 
 ![Naming a saved location](images/07-save-location.png)
 
+You can also do this on the field. The pin button in the toolbar on its right shows the coordinates
+of every path's end point. Hover one to save it, or to rename or unsave a location already saved
+there. Unsaving doesn't move the paths that end there.
+
+![End point coordinates, with a saved location hovered](images/07b-end-points.png)
+
 The ⋮ menu beside **Saved locations** shares them between projects:
 
 - **Save all in this browser**, then **Add from this browser…** in another project.
@@ -207,23 +198,4 @@ an exported GIF. Drag the overlays in the list to change the order.
 
 ![The primary and secondary autos as overlays 1 and 2](images/16-overlays.png)
 
-## Keyboard shortcuts
-
-`Mod` is ⌘ on macOS and Ctrl elsewhere.
-
-| Action                         | Keys                              |
-| ------------------------------ | --------------------------------- |
-| Command palette                | `Mod+K`                           |
-| Open / Save / Save as file     | `Mod+O` / `Mod+S` / `Mod+Shift+S` |
-| Undo / Redo                    | `Mod+Z` / `Mod+Shift+Z`, `Ctrl+Y` |
-| Add path                       | `W`                               |
-| Add / remove control point     | `A` / `S`                         |
-| Delete selected point          | `Delete`, `Backspace`             |
-| Group / ungroup paths          | `Mod+G` / `Mod+Shift+G`           |
-| Pen tool / coordinate picker   | `P` / `C`                         |
-| Play / pause                   | `Space`, `K`                      |
-| Back to start                  | `Home`                            |
-| Cycle grid size / ruler        | `G` / `R`                         |
-| Line a point up while dragging | `Shift`                           |
-| Toggle layers / inspector      | `Mod+[` / `Mod+]`                 |
-| Settings                       | `Mod+,`                           |
+The keyboard shortcuts are listed in the [README](../README.md#keyboard-shortcuts).

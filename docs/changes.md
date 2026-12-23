@@ -12,6 +12,7 @@ doesn't. [how-to-build-paths.md](how-to-build-paths.md) shows how to use each on
 | Named collisions           | Collision warnings say which obstacle, or the wall, the robot hits.                                                                                                       |
 | Shift-drag                 | Hold Shift while dragging a point to line it up with the point before it.                                                                                                 |
 | Coordinate labels          | A toggle labels the X and Y axes along the walls, in inches, on the grid lines.                                                                                           |
+| End point coordinates      | A toggle shows (x, y) beside each path's end point. Hover one to save, rename or unsave that location.                                                                    |
 | Labeled point fields       | Each point's X and Y boxes are labeled, styled like the Robot readouts.                                                                                                   |
 | Tuning import              | Read forward and strafe velocity and braking from Pedro Pathing tuning output or a `Constants` file into Motion.                                                          |
 | Help menu                  | A **?** menu beside Settings links to Pedro Pathing's pathing docs and this build's guide.                                                                                |

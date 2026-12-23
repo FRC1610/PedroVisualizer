@@ -65,8 +65,10 @@ layout and how deployment works.
 - Commit messages: a short summary line ("Add …", "Fix …"), then what changed and why.
 - Pull request description: what changed, why, how you tested it, and screenshots for anything
   visible.
-- Each pull request gets the next version number automatically (`27248.<year>.<n>`). After the bot
-  commits "Bump version to …" to your branch, pull before you push again.
+- Each pull request gets the next version number automatically (`27248.<year>.<n>`). For a minor
+  update, such as docs only, set it to main's version plus `.1` (`27248.<year>.<n>.1`); see
+  [development.md](docs/development.md#versions). After the bot commits "Bump version to …" to your
+  branch, pull before you push again.
 - CI must pass. Cloudflare posts a preview link on the pull request; check it before merging.
 
 ## License

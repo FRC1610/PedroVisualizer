@@ -3,6 +3,7 @@ import {
   gridSize,
   protractorLockToRobot,
   showCoordinates,
+  showEndPoints,
   showGrid,
   showProtractor,
   showRuler,
@@ -25,6 +26,7 @@ export function cycleGrid() {
 }
 
 export const toggleCoordinates = () => showCoordinates.update((on) => !on);
+export const toggleEndPoints = () => showEndPoints.update((on) => !on);
 export const toggleSnap = () => snapToGrid.update((on) => !on);
 export const toggleRuler = () => showRuler.update((on) => !on);
 export const toggleProtractor = () => showProtractor.update((on) => !on);
